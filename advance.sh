@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Continue after the earlier 1,038 graph checkpoint in run/
+set -euo pipefail
+cd "$(dirname "$0")"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+jobs="${1:-8}"
+python -B short/verify.py
+python -B tube/moments.py
+python -B tube/geometry.py
+python -B tube/verify.py
+python -B tube/box.py
+python -B forces/check.py
+python -B consistency/check.py --jobs "$jobs"
+python -B frontier/check.py --jobs "$jobs"
+python -B enclosure/check.py --jobs "$jobs"
+python -B enclosure/structure.py
+python -B flips/check.py

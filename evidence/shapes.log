@@ -1,0 +1,5 @@
+Distinct final maps 69
+By (number of 4s, number of 7s) {(0, 0): 23, (0, 1): 15, (1, 0): 18, (1, 1): 13}
+Link degree multisets {(4, (6, 6, 6, 6)): 18, (4, (6, 6, 6, 7)): 13, (7, (4, 5, 5, 5, 5, 6, 6)): 3, (7, (4, 5, 5, 5, 6, 6, 6)): 10, (7, (5, 5, 5, 5, 5, 5, 6)): 4, (7, (5, 5, 5, 5, 5, 6, 6)): 10, (7, (5, 5, 5, 5, 6, 6, 6)): 1}
+Shell size ranges [(4, 7), (7, 10), (6, 9), (0, 4)]
+The 4 and 7, whenever both are present, are adjacent.

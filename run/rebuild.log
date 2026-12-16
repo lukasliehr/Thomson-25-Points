@@ -1,0 +1,30 @@
+Wed Dec 16 03:06:12 CET 2026
+engine/vendor/plantri.c: OK
+table1.json 165 face types 461728 accepted boxes
+table2.json 165 face types 449014 accepted boxes
+./cascade -c5a 25 testhigh 
+stages 23384 20352 20352 20352 16286
+by-degree4 0=16286
+scored 16286
+table1 4076 6890 552 523 103 211
+table2 0 281 219 203 28 192
+open 3008
+3008 triangulations written to testhigh; cpu=0.69 sec
+./cascade -c4a 25 498/512 test498 
+stages 2919174 2919174 2919174 2292635 857119
+by-degree4 1=14 2=2162 3=26654 4=131701 5=288909 6=280687 7=126992
+scored 857119
+table1 786084 70984 41 0 0 0
+table2 0 10 0 0 0 0
+open 0
+0 triangulations written to test498; cpu=54.65 sec
+Wed Dec 16 03:10:01 CET 2026
+./cascade -c4a 25 132/512 test132 
+stages 1404984 1404984 1404984 1170685 509477
+by-degree4 1=2793 2=14510 3=29383 4=71326 5=160884 6=162324 7=68257
+scored 509477
+table1 443414 60011 1691 663 43 293
+table2 0 423 244 185 16 219
+open 2275
+2275 triangulations written to test132; cpu=30.93 sec
+All 2275 rows match

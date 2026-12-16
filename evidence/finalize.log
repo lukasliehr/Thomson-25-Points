@@ -1,0 +1,17 @@
+from 1038 to 168 and 163
+closed.xz 94 52254436 23284608
+left 69 high 38
+direct count 4 tree count 65 total 69
+grid min (34309013520336007, 1531) 243.78020327969813
+difficult.xz 65 20329085 9045932
+proof threshold 2437800000
+Full exclusions 94 in 1807 leaves. Smallest lower numerator 1072302230410615
+Open 69 deep 65 deep leaves 703 grid 4 min (Fraction(34309013520336007, 140737488355328), 1531, 1, 47)
+Lower 243.78020327969813
+high 38
+mixed 31
+
+real	0m27.113s
+user	0m26.912s
+sys	0m0.201s
+Wed Dec 16 11:25:02 CET 2026

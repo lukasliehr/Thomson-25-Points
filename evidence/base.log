@@ -1,0 +1,164 @@
+
+--- local/check.py ---
+Tangent gradient norm < 10^-57. Horizontal Hessian > 0.0088 I at center.
+Local result applies within aligned chordal L2 distance 10^-6.
+Energy, truncated after 80 decimal places
+243.81276029876573686843843553107353839662123862890472612656643511514683677063252552
+Cs symmetry, 44 triangular facets and 1 quadrilateral. Degrees 5 5 5 6 5 6 5 5 5 5 6 5 6 6 5 6 6 6 5 5 6 5 5 6 6
+Separation in (0.677647941289, 0.677647941290)
+Covering chord in (0.519635713517, 0.519635713518)
+
+--- local/basin.py ---
+Center Gram bound and soft modes verified.
+Fourth-moment bounds verified.
+Cubic and quartic projections verified.
+Energy exclusion up to d = 0.021 or upper-triangular Gram error squared = 0.0036.
+
+--- local/edges.py ---
+Separation > 0.30 below E = 243.813. Triangle orientations propagate.
+Edge Jacobian squared on horizontal space > 0.27 I.
+Corner gradient squared < 16. Weighted arc Laplacian gap > 0.10.
+Squared dot error <= 0.00009 on the 68 edges suffices for energy exclusion.
+
+--- fan/cover.py ---
+cover  E > 243.81545 if max_i u.x_i <= 159/200 for a unit u
+Bernstein intervals  pair 29, polar 19
+
+--- marked/check.py ---
+All chords > 5600/10000 (30 terminal rectangles)
+All chords > 5800/10000 (46 terminal rectangles)
+All chords > 5838/10000 (139 terminal rectangles)
+Every chord <= 8800/10000 is an exposed edge (11, 2)
+Every chord <= 9100/10000 is an exposed edge (15, 3)
+Every chord <= 9200/10000 is an exposed edge (24, 5)
+Every chord <= 9250/10000 is an exposed edge (90, 9)
+
+--- marked/edge_bound.py ---
+All cofacial chords < 12000/10000 (30 terminal rectangles)
+All cofacial chords < 11900/10000 (45 terminal rectangles)
+All cofacial chords < 11850/10000 (59 terminal rectangles)
+All cofacial chords < 11800/10000 (50 terminal rectangles)
+All cofacial chords < 11775/10000 (64 terminal rectangles)
+All cofacial chords < 11750/10000 (97 terminal rectangles)
+
+--- marked/density.py ---
+At least 56 edges have chord < 37/40 (3121 terminal boxes)
+At least 59 edges have chord < 1 (9389 terminal boxes)
+At least 63 edges have chord < 21/20 (4687 terminal boxes)
+At least 65 edges have chord < 11/10 (2415 terminal boxes)
+At least 67 edges have chord < 23/20 (3297 terminal boxes)
+At least 68 edges have chord < 6/5 (17370 terminal boxes)
+
+--- valence/check.py ---
+Trivalent hull vertex excluded. Bernstein intervals [26, 11, 19, 4, 4, 2, 4, 3] total 73
+Lower bound under this hypothesis 2438133603/10000000
+
+--- fan/upper.py ---
+Bernstein intervals [24, 18, 21, 1, 1, 1, 1, 1, 1, 2, 2, 2] sum 75
+Triangle intervals 50075 degree at most 8
+
+--- separators/check.py ---
+certificate 3 lower bound [243.9022332301367956117196935 +/- 1.64e-26]
+class 0 verified leaves 1635
+class 1 verified leaves 1488
+class 2 verified leaves 2756
+class 3 verified leaves 3155
+certificate 2 lower bound [243.8162084409835929921103474 +/- 1.45e-26]
+class 0 verified leaves 11515
+class 1 verified leaves 11703
+class 2 verified leaves 4800
+class 3 verified leaves 6267
+certificate 51 lower bound [243.8302682212055253408842055 +/- 5.83e-26]
+class 0 verified leaves 1841
+class 1 verified leaves 1561
+class 2 verified leaves 4279
+class 3 verified leaves 3102
+certificate 52 lower bound [243.8437639494503024627634029 +/- 2.05e-26]
+class 0 verified leaves 2664
+class 1 verified leaves 4907
+class 2 verified leaves 4303
+class 3 verified leaves 5111
+certificate 8 lower bound [243.8128096054499811245454081 +/- 2.41e-26]
+class 0 verified leaves 1648
+class 1 verified leaves 22272
+
+--- alternatives/verify.py ---
+9050 negative eigenvalues 1 energy floor / 1e10 2438128669742 radius / 1000 15 Laplacian 36 row 19 exclusion margin / 1e9 9370
+429 negative eigenvalues 1 energy floor / 1e10 2438137028039 radius / 1000 31 Laplacian 38 row 20 exclusion margin / 1e9 36187
+6066 negative eigenvalues 2 energy floor / 1e10 2438153710149 radius / 1000 42 Laplacian 40 row 20 exclusion margin / 1e9 251938
+443 negative eigenvalues 1 energy floor / 1e10 2438418124616 radius / 1000 82 Laplacian 48 row 22 exclusion margin / 1e9 8182193
+
+--- alternatives/branch.py ---
+minimum graph 430; exceptional edge (22, 23) 5-5 edges 15
+saddle graph 430; exceptional edge (3, 11) 5-5 edges 14
+
+--- joint/check.py ---
+nonedge with one common neighbor has squared chord > .88
+geometry leaves 185
+univariate checks 535
+distance at least 3 implies chord > 1.2
+univariate checks 442
+sum of squared chords in any triple > 1.29
+graph distance at least four implies chord > 15000/10000 (126 rectangles)
+graph distance at least five implies chord > 17500/10000 (54 rectangles)
+
+--- link/check.py ---
+star.json energy surplus [0.0466846290755713210122432 +/- 4.31e-26] terminal boxes 16929
+cut.json energy surplus [0.0029098951499481250447980 +/- 4.56e-26] terminal boxes 9241
+short.json energy surplus [0.0944051615479532284058254 +/- 3.29e-26] terminal boxes 14116
+long.json energy surplus [0.0350759242658692941604570 +/- 4.06e-26] terminal boxes 10113
+none.json energy surplus [0.1123657740648463812337033 +/- 3.77e-26] terminal boxes 12718
+joint.json energy surplus [0.0015237248550416087307949 +/- 4.78e-26] terminal boxes 6975
+
+--- contraction/align.py ---
+Frame responses verified.
+Quadratic edge bounds verified.
+Center 0 verified ||Dt|| <= 0.097, two weighted norms <= 0.0165.
+Frame responses verified.
+Quadratic edge bounds verified.
+Center 1 verified ||Dt|| <= 0.097, two weighted norms <= 0.0165.
+
+--- contraction/lift.py ---
+Computing the pair contributions 0.2
+Building the Gram matrix 5.04
+Symmetrizing the quartic 15.27
+Verifying positivity 16.99
+Certified quartic energy lower bound in 430 box 0 22.92
+Computing the pair contributions 22.98
+Building the Gram matrix 27.55
+Symmetrizing the quartic 37.41
+Verifying positivity 39.1
+Certified quartic energy lower bound in 430 box 1 44.66
+
+--- contraction/stationary.py ---
+Computing the pair contributions 0.48
+Building the Gram matrix 5.26
+Symmetrizing the quartic 15.84
+Verifying positivity 17.67
+Certified quartic energy lower bound in 430 box 1 24.32
+Stationary 0.013 box passed for center 1
+Computing the pair contributions 24.67
+Building the Gram matrix 29.38
+Symmetrizing the quartic 40.61
+Verifying positivity 42.45
+Certified quartic energy lower bound in 430 box 0 48.78
+Stationary 0.013 box passed for center 0
+
+--- contraction/box.py ---
+Both center predicates passed the example boxes.
+
+--- cells/aggregate.py ---
+300 1071617520824380 0.517153
+Graph 430, sum of 69 squared inner product errors < 0.518.
+430 0 1 1010 1175 1072367171654751 0.0153049438041
+430 3 11 580 610 1072310898110097 0.00250982112587
+430 3 11 1150 1175 1072332352927926 0.00738808191161
+430 0 6 580 610 1072308179606728 0.00189170502316
+430 0 6 1150 1175 1072309484788130 0.00218846891565
+
+Selected partial checks passed in 519.6 s.
+These checks alone do not localize every possible global minimum.
+
+real	8m39.682s
+user	3m3.954s
+sys	0m4.022s

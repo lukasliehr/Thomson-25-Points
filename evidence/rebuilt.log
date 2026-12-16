@@ -1,0 +1,7 @@
+engine/vendor/plantri.c: OK
+table1.json 165 face types 461728 accepted boxes
+table2.json 165 face types 449014 accepted boxes
+
+real	7m46.237s
+user	1m55.560s
+sys	0m0.892s

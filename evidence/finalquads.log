@@ -1,0 +1,23 @@
+387 1072308452004166 1 5 1 5 1 9 6 13 10 11 17 24
+13200711 1072300259597484 1 5 1 5 2 10 7 16 13 22 19 23
+402 1072303766137198 1 5 0 4 1 5 1 8 13 20 16 22
+46600503 1072300045114139 1 5 6 7 10 19 12 19 16 17 19 21
+2974 1072310951308645 1 5 0 3 6 13 7 8 8 18 11 21
+13000537 1072307015662620 1 5 2 3 6 7 8 17 17 19 17 22
+2463 1072305695575513 3 5 1 8 6 14 13 20 18 24 20 23
+314 1072302160775892 1 5 0 6 2 9 16 24 18 20 21 23
+13201259 1072304921237726 2 5 1 5 2 9 9 11 14 22 19 23
+2479 1072301275443718 1 5 1 6 3 4 10 20 17 23 20 22
+13201266 1072309148754882 1 5 2 3 5 12 6 7 14 22 16 17
+Flat cases excluded 11 using 14 leaves
+reference indices [60] {0: 1, 1: 20, 2: 36, 3: 12}
+reference indices [59] {0: 1, 1: 9, 2: 32, 3: 27}
+reference indices [60, 59, 1320] {0: 3, 1: 25, 2: 36, 3: 5}
+reference indices [60, 986, 29400066] {0: 3, 1: 31, 2: 35}
+diagonals 1 possible labeled sets in representatives 591
+diagonals 2 possible labeled sets in representatives 1787
+diagonals 3 possible labeled sets in representatives 2285
+diagonals 4 possible labeled sets in representatives 1124
+Hull degree profiles (omitted, threes, fours, sevens) {(1, 0, 0, 0): 205, (1, 0, 0, 1): 63, (1, 0, 1, 0): 270, (1, 0, 1, 1): 53, (2, 0, 0, 0): 539, (2, 0, 0, 1): 75, (2, 0, 1, 0): 1036, (2, 0, 1, 1): 61, (2, 0, 2, 0): 76, (3, 0, 0, 0): 505, (3, 0, 0, 1): 23, (3, 0, 1, 0): 1449, (3, 0, 1, 1): 9, (3, 0, 2, 0): 299, (4, 0, 0, 0): 135, (4, 0, 1, 0): 726, (4, 0, 2, 0): 263}
+possible polygon lists {(4,): 591, (4, 4): 1787, (4, 4, 4): 2285, (4, 4, 4, 4): 1124}
+All nonsimplicial facets are quadrilaterals. There are at most four.

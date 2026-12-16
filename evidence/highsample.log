@@ -1,0 +1,8 @@
+./cascade -c5a 25 testhigh 
+stages 23384 20352 20352 20352 16286
+by-degree4 0=16286
+scored 16286
+table1 4076 6890 552 523 103 211
+table2 0 281 219 203 28 192
+open 3008
+3008 triangulations written to testhigh; cpu=0.37 sec

@@ -1,0 +1,15 @@
+input 685 new 185
+verified 31 rows in part 1
+verified 30 rows in part 5
+verified 31 rows in part 2
+verified 31 rows in part 0
+verified 31 rows in part 3
+verified 31 rows in part 4
+Smallest lower numerator 1072300047510169 on scale 4398046511104
+Additional exclusions 185
+Remaining 853 including 174 without a four
+The continuous global proof is still open.
+
+real	1m53.618s
+user	5m49.312s
+sys	0m1.170s

@@ -1,0 +1,49 @@
+Centroid norm < 0.0012 and unnormalized quadrupole error < 5/6.
+Reference 0
+Area certificates, visited boxes per radius [46, 108, 470, 956]
+Triangle groups from adjacent pairs [1, 1, 44]
+All 46 orientations agree up to reflection.
+Aligned distance < 0.48.
+Reference 1
+Area certificates, visited boxes per radius [62, 230, 840, 2384]
+Triangle groups from adjacent pairs [1, 1, 44]
+All 46 orientations agree up to reflection.
+Aligned distance < 0.48.
+Reference 429
+Area certificates, visited boxes per radius [46, 108, 430, 898]
+Triangle groups from adjacent pairs [46]
+All 46 orientations agree up to reflection.
+Aligned distance < 0.48.
+Reference 6066
+Area certificates, visited boxes per radius [46, 130, 558, 1176]
+Triangle groups from adjacent pairs [1, 1, 1, 1, 1, 1, 40]
+All 46 orientations agree up to reflection.
+Aligned distance < 0.48.
+Center 0, kappa < [0.1180000000000000000000000000 +/- 5.84e-31] CPU seconds 0.93
+Formed quartic CPU seconds 17.24
+Verified cone restriction CPU seconds 24.5
+Center 0, kappa < [0.1040000000000000000000000000 +/- 1.42e-30] CPU seconds 25.11
+Formed quartic CPU seconds 41.04
+Verified final lower bound CPU seconds 49.97
+Center 1, kappa < [0.1180000000000000000000000000 +/- 5.84e-31] CPU seconds 50.73
+Formed quartic CPU seconds 66.1
+Verified cone restriction CPU seconds 74.03
+Center 1, kappa < [0.1040000000000000000000000000 +/- 1.42e-30] CPU seconds 74.78
+Formed quartic CPU seconds 89.37
+Verified final lower bound CPU seconds 97.17
+Center 429, kappa < [0.1180000000000000000000000000 +/- 5.84e-31] CPU seconds 97.89
+Formed quartic CPU seconds 113.82
+Verified final lower bound CPU seconds 124.06
+Center 6066, kappa < [0.1180000000000000000000000000 +/- 5.84e-31] CPU seconds 124.79
+Formed quartic CPU seconds 141.02
+Verified final lower bound CPU seconds 151.51
+430 squared center separation [0.034890720635468199646013118 +/- 5.51e-28] segment tube radius [0.03570000000000000000000000000 +/- 1.23e-31]
+430 dot box of radius 0.004 per edge at the midpoint accepted.
+8400 energy [243.81566691631735433875930 +/- 3.14e-24] direct error bound [0.00801866199359959343849842003 +/- 6.95e-30]
+8400 certified radius [0.001000000000000000000000000000 +/- 1.60e-33] box error bound [0.0098881750196934708576291807 +/- 1.08e-29]
+427 energy [243.817036853471559226838320 +/- 8.70e-25] direct error bound [0.00162814927964462957028274697 +/- 1.44e-30]
+427 certified radius [0.004500000000000000000000000000 +/- 9.17e-32] box error bound [0.00910661980025909583922682134 +/- 7.28e-30]
+
+real	2m34.978s
+user	2m31.134s
+sys	0m2.201s

@@ -1,0 +1,5 @@
+-r requirements.txt
+scipy==1.18.1
+cvxpy==1.9.4
+mpmath==1.4.1
+networkx==3.7

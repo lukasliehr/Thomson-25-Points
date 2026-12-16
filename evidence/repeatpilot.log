@@ -1,0 +1,31 @@
+./ordinary -c4a 25 731/10000 ordinary.731.out 
+stages 15298972 1302033 97889 71719 30934
+by-degree4 2=55 3=1067 4=4862 5=9117 6=9278 7=5087 8=1322 9=138 10=8
+30934 triangulations written to ordinary.731.out; cpu=19.81 sec
+./pruned -c4a 25 731/10000 pruned.731.out 
+stages 93572 93572 93572 68395 29466
+by-degree4 2=55 3=1067 4=4862 5=9117 6=9278 7=5087
+29466 triangulations written to pruned.731.out; cpu=8.92 sec
+29466 ordinary.731.sorted
+./ordinary -c4a 25 6037/10000 ordinary.6037.out 
+stages 15430514 1824327 131245 98665 41065
+by-degree4 1=66 2=486 3=2141 4=7344 5=13392 6=11456 7=4900 8=1134 9=145 10=1
+41065 triangulations written to ordinary.6037.out; cpu=18.55 sec
+./pruned -c4a 25 6037/10000 pruned.6037.out 
+stages 126153 126153 126153 94990 39785
+by-degree4 1=66 2=486 3=2141 4=7344 5=13392 6=11456 7=4900
+39785 triangulations written to pruned.6037.out; cpu=7.94 sec
+39785 ordinary.6037.sorted
+./ordinary -c4a 25 19/10000 ordinary.19.out 
+stages 17050379 1997523 156176 109408 35308
+by-degree4 1=20 2=242 3=1072 4=4739 5=11065 6=11873 7=5328 8=935 9=33 10=1
+35308 triangulations written to ordinary.19.out; cpu=14.50 sec
+./pruned -c4a 25 19/10000 pruned.19.out 
+stages 151581 151581 151581 106059 34339
+by-degree4 1=20 2=242 3=1072 4=4739 5=11065 6=11873 7=5328
+34339 triangulations written to pruned.19.out; cpu=7.53 sec
+34339 ordinary.19.sorted
+
+real	1m33.241s
+user	1m32.853s
+sys	0m0.664s

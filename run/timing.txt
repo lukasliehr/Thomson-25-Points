@@ -1,0 +1,27 @@
+Local workstation Intel Xeon W-2295, Linux x86_64, 18 physical cores, 36 threads.
+CPython 3.13.5, GCC/G++ 14.2.0. Other processes shared this machine.
+The census, the two branch checks, and structural verification were timed separately.
+High and mixed branch verification ran concurrently. Times do not include discovery.
+The files in this folder can be recreated by the local replay, with different timings.
+
+Census including the first two tables, 12 workers, excluding build
+m0510 513 3339.78 345352840 41309 22720.21
+Census finished. Surviving graphs still need proof. 41309
+
+high
+real 319.01
+user 699.12
+sys 3.77
+
+mixed
+real 493.73
+user 1757.08
+sys 8.16
+
+structural
+real 398.00
+user 290.61
+sys 3.99
+
+Scanner executable and modulus used in generation
+1d7d0fea0521e127d1350cbfa49f876d9220e35a149b0a140f33537e1250ff47-512

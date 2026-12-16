@@ -1,0 +1,7 @@
+Without the force terms the fixed score is at most 1072297063126352 / 2^42
+13002487 33 685 1072300727535722 0.000197300248857 1381292 64039
+Mixed 13002487 requires r(8,18) > .685 and r(16,24) > .685
+
+real	0m7.283s
+user	0m6.926s
+sys	0m0.242s

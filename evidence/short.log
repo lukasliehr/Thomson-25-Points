@@ -1,0 +1,17 @@
+star 119848 triangle boxes, lower bound 24381916471093/100000000000
+sizes 2 through 5 verified count tuples 746
+cut 59233 triangle boxes, lower bound 24383252887439/100000000000
+sizes 6 through 11 verified count tuples 657
+cut 94521 triangle boxes, lower bound 4876341182839/20000000000
+The graph of chords shorter than .925 is three-connected.
+degree count 36419 triangle boxes, lower bound 12190638245007/50000000000
+long 243.8134523125
+long 106163 triangle boxes, lower bound 3901015237/16000000
+short 243.8194631494
+short 168489 triangle boxes, lower bound 1219097315747/5000000000
+outer 81688 triangle boxes, lower bound 24381997973803/100000000000
+At most three vertices have short degree three.
+
+real	3m40.636s
+user	3m37.069s
+sys	0m1.528s

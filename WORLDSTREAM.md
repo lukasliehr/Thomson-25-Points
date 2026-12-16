@@ -1,0 +1,39 @@
+# Worldstream replay
+
+The reference runs on Worldstream used GCC 13.3 and CPython 3.12.3, with NumPy 2.5.5 and python-flint 0.9.0. Use the [replay instructions](README.md) from the repository root in an activated environment. A new scratch directory is required for a fresh enumeration. The host-specific environment, build products, intermediate numerical fits and work logs are separate from the proof files.
+
+## What was rerun
+
+The entire 513-part search was repeated on the AMD EPYC 9355P using 24 workers. [The elapsed time was 409.85 seconds](evidence/enumeration.log) and the sum of plantri process times was 9,260.28 seconds. [The regenerated counts and every surviving word](evidence/fresh.log) agreed with the local run. The two machines used different processors, Linux distributions and compiler releases. They share the same generator and pruning logic. Repetition checks reproducibility, while the [coverage argument](engine/README.md) is still essential.
+
+All the required numerical components were checked on Worldstream. The census comparison and the proof from stored census words ran as separate jobs. The word-for-word match and the checked joins connect them. Some discovery work and intermediate runs preceded the switch from the local workstation. The final package uses no assumption about the correctness of a numerical search. The timed commands below were separate, sometimes concurrent jobs on a shared server. These times exclude searches for the witnesses. There was no single end-to-end timed invocation.
+
+| Stage | Elapsed time in the recorded run |
+|---|---:|
+| [Earlier structural certificates](evidence/base.log) | 8 min 40 s |
+| [Build and verification of universal tables](evidence/rebuilt.log) | 7 min 46 s |
+| [Full graph generation and pricing](evidence/fresh.log) | 6 min 50 s |
+| [Earlier exclusions to 1,038 maps](evidence/account.log) | 13 min 20 s |
+| [Short-graph theorem](evidence/short.log) | 3 min 41 s |
+| [Four stopping regions](evidence/tube.log) | 2 min 35 s |
+| [Equilibrium example](evidence/forces.log) | 7 s |
+| [870 whole-map exclusions](evidence/consistency.log) | 1 min 14 s |
+| [Five additional degree-5/6 covers](evidence/frontier.log) | 1 min 31 s |
+| [94 covers and all 69 remaining lower bounds](evidence/enclosure_final.log) | 3 min 12 s |
+| [Flat-facet restrictions and flip paths](evidence/flip_replay.log) | 48 s |
+
+The sum of these times is approximately 50 minutes. Worker counts varied by stage. Some binaries were built more than once. Comparison, optional diagnostics, packaging and numerical discovery are outside this sum. The one-day goal has substantial room for the completed reduction. The unproved global step has no reliable runtime estimate.
+
+## How the difficult cases scaled
+
+On three fixed maps the following counts were observed when raising a common lower threshold. Each entry counts terminal boxes in a successful search. The search settings were allowed to change between thresholds. The first four rows are search diagnostics. Only the last row is needed in the current lower-bound proof.
+
+| Lower threshold | 430 | 429 | 8400 |
+|---:|---:|---:|---:|
+| 243.760 | 5 | 6 | 3 |
+| 243.765 | 18 | 10 | 17 |
+| 243.770 | 41 | 28 | 21 |
+| 243.775 | 109 | 71 | 43 |
+| 243.780 | 218 | 157 | 102 |
+
+Those final three maps already take 477 of the 703 lower-bound leaves. The fitted prices do not currently collapse the remaining gap at the candidate. A proof at the exact minimum will have to stop on a local certificate where equality is possible. Extrapolating the displayed counts to the exact optimum would also ignore this change of stopping criterion.
