@@ -1,31 +1,35 @@
 # The Thomson problem for 25 points
 
-**Partial computer-assisted proof.** Every triangulation of a minimizing hull belongs to [25 explicit maps](remaining/left.txt). There is also a graph-independent inverse estimate for the missing point of a configuration, giving a [42-coordinate reduction](center/OMIT.md). For the sum over unordered pairs,
-$$
-243.79001030647 < E_{25} < 243.812760299 .
-$$
+**Partial computer-assisted proof.** Every triangulation of a minimizing hull belongs, up to relabelling, to a [list of 19 words](refined/left.txt). The search has a [39-coordinate formulation](anchors/README.md) with a quantitative reconstruction of four points. **Global optimality and uniqueness of the candidate remain open.**
 
-The [candidate](local/README.md) is a certified strict local minimum with energy beginning $243.81276029876573686843843553107353839662$. It has a reflection plane, 44 triangular facets and one quadrilateral. **Its global optimality and uniqueness remain open.** A map is a continuous realization problem and may contain several stationary orbits.
+For the sum over unordered pairs the current rigorous interval is
+$$
+ 243.79001030647 < E_{25} < 243.812760299 .
+$$
+The [candidate](local/README.md) is a certified strict local minimum with energy beginning $243.81276029876573686843843553107353839662$. It has a reflection plane, 44 triangular facets and one quadrilateral. Its triangulation also occurs at a different stationary orbit. Combinatorial classification by itself cannot finish the proof.
 
 ## Main reductions
 
-* [The latest exclusion theorem](remaining/README.md) removes 12 of the preceding 37 words. The 25 left include 14 with degrees five and six only, seven with one seven and four with one four. **No four and seven coexist.** All but one word are within two flips of catalog 8400. With four quadrilateral facets there are at most three [unsplit hulls](remaining/hulls.csv).
-* Two [small stationary comparisons](metricplus/README.md) give $\|\sum x_i\|<.01645$ and $\|X^TX-(25/3)I\|_F<.274$ without any enumeration. A [spectral gap](spectral/README.md) isolates the three coordinate directions in the inverse-cube stress matrix and supplies a distance-box rejection test.
-* [Conformal centering](center/README.md) gives a global 44-dimensional chart by uniform convexity and a contraction. In a separate [42-dimensional formulation](center/OMIT.md), delete one endpoint of a short chord. The conformal class of the other 24 points, with the retained anchor specified, determines at most one minimizing orbit. [The bounded normalization](center/DOMAIN.md) needs 21 complex coordinates with modulus below 5.43, or two choices of anchor and modulus below 3.43.
-* [Local curvature](stiffness/README.md) allows one to eliminate at least 25 directions **locally** on a sufficiently small rotation slice. This leaves at most 22 local parameters. The local count and global 42-coordinate reduction apply to different charts.
-* The [stereographic bounds](chartplus/README.md) give direct comparisons around the candidate and three near competitors. There are also [single affine tests](chartplus/LINEAR.md), [Gram box tests](chartplus/BOXES.md) and [stopping balls in the reduced coordinates](center/OMIT.md#stopping-balls-for-entire-regions-of-the-shape-space).
+* [Six full exclusions](refined/README.md) remove six of the previous 25 words using 6,448 terminal regions. There are 12 triangulations with only fives and sixes, five with one seven and two with one four. The [common labelling](refined/FRAME.md) fixes **62 edges and 32 triangles**. Only seven diagonal choices vary, with at most three changes per word from catalog 8400.
+* A minimizing hull has [at most three quadrilateral facets](refined/QUADS.md) and at most one vertex of degree outside five and six. If three quadrilaterals occur they are pairwise vertex-disjoint, and the hull has only fives and sixes. The [hull ledger](refined/hulls.csv) lists the remaining nonsimplicial possibilities.
+* The [directional support estimate](globalplus/SUPPORT.md) forces every Delaunay circumradius below .5838. All Euclidean angles lie strictly between $30^\circ$ and $120^\circ$. [Stationary moments](metricplus/README.md) give $\|\sum x_i\|<.01645$ and $\|X^TX-(25/3)I\|_F<.274$. The [pointwise estimates](globalplus/RADIAL.md) include positive single-point Hessians at every label. The [spectral gap](spectral/README.md) supplies a distance-box rejection test.
+* [Four retained anchors](anchors/README.md) determine four omitted charges for a suitable matching, leaving 21 unit rows modulo rotations. The same [14 ordered matchings](refined/choices.txt) suffice across all 19 maps. A [contraction on four solid balls](anchors/SOLVER.md) constructs enclosures with a residual test. There is also a separate [40-coordinate conformal inverse](double/INVERSE.md), using [uniform curvature above 204.9](globalplus/CURVATURE.md).
+* [The Hessian estimate](globalplus/SPREAD.md) gives at least 31 positive tangent directions and a [local reduction to 16 variables](stiffness/SLICE.md) on sufficiently small rotation slices. The 16 and 39 counts apply to different parameterizations.
+* [The local orbit tests](softplus/README.md) use 2,881 rectangles in two coordinates. The [partial matching theorem](completion/README.md) classifies a minimizer if 17 specified labels can be aligned to the candidate within .0400 in their joint chord norm. It imposes no conditions on the other eight points at entry.
+
+[The remaining problem](anchors/SEARCH.md) is to cover the continuous realizations of all the surviving maps with exclusions or candidate-orbit certificates. The repository provides tests for individual boxes and proved regions. No runtime estimate for the missing global comparison is known.
 
 ## Proof chain
 
 The [original strategy](ROUTE.md#what-carried-over-from-15-and-16) adapts the 15- and 16-point proofs. The [earlier graph arguments](PROGRESS.md) use [marked pairs](marked/README.md), [supporting planes](marked/EDGE_BOUND.md), [fan tests](fan/README.md), [valence](valence/README.md), [separators](separators/README.md), [two rings](census/README.md), [distance bounds](joint/README.md) and [short chords](short/README.md). [Complete generation](engine/README.md) and three common color tables leave 11,389 triangulations. The [seven-color comparison](metricplus/README.md) eliminates 7,326 at once, followed by 2,888 matrix tests and 137 adaptive trees, giving exactly the previous 1,038 ordered words.
 
-[Spline prices](consistency/README.md), [frontier](frontier/README.md) and [enclosure](enclosure/README.md) give the [69-map checkpoint](RESULTS.md). The [37-map theorem](rigorous/README.md) and [latest covers](remaining/excluded.csv) then give the final list. Each inequality used to exclude a graph applies on a full domain or a verified cover by closed subdomains.
+[Spline prices](consistency/README.md), [frontier](frontier/README.md) and [enclosure](enclosure/README.md) give the [69-map checkpoint](RESULTS.md). The [37-map theorem](rigorous/README.md), [25-map theorem](remaining/README.md) and [six additional covers](refined/excluded.csv) give the final list. Each inequality used to exclude a graph applies on a full domain or a verified cover by closed subdomains.
 
 The full project also includes a separate [absolute lower-bound ledger](rigorous/lower.csv), [matching and alignment](focus/GAUGE.md), [extended endpoint tests](reach/EXTENSION.md), [four-facet length bounds](rigorous/FLATS.md) and [joint fan prices](dual/README.md). The stronger graph-independent moments remove the need for the 4,048-leaf lower-bound computation when checking the reduced search domain alone.
 
 ## Smaller replay
 
-In either the full checkout or the [compact archive](compact/CORE.md), run `bash compact/replay.sh /tmp/thomson25-core 12` with a new scratch path and the environment below. This includes graph generation, the 25-map theorem, the 42-coordinate reduction and the local comparisons used by that chart. It omits the independent energy floor and several complementary estimates. The full driver retains those results. The [measured comparison](WORLDSTREAM.md#the-25-map-compact-replay) shows a 54.1% reduction in graph exclusion data from the 11,389-map checkpoint, even with 12 more maps excluded.
+In either the full checkout or the [compact archive](compact/CORE.md), run `bash compact/replay.sh /tmp/thomson25-core 12` with a new scratch path and the environment below. This includes graph generation, the 25-map theorem, the 39-coordinate reduction, local comparisons and the three-quadrilateral bound. It omits the six last graph exclusions, the independent energy floor and several complementary estimates. The full driver retains those results. In a full checkout, run `bash refined/replay.sh 12` after the compact replay to include the 19-map theorem. The [measured comparison](WORLDSTREAM.md#the-25-map-compact-replay) shows a 54.1% reduction in graph exclusion data from the 11,389-map checkpoint, even with 12 more maps excluded.
 
 ## Replay the computation
 

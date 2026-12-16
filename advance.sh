@@ -30,6 +30,24 @@ python -B reach/box.py
 python -B remaining/check.py --jobs "$jobs"
 python -B remaining/shape.py
 bash compact/analytic.sh "$jobs"
+bash refined/replay.sh "$jobs"
+python -B globalplus/counts.py --jobs "$((jobs<16 ? jobs : 16))"
+python -B single/check.py
+python -B single/cross.py
+python -B rank/check.py
+python -B chartplus/check.py --jobs "$((jobs<4 ? jobs : 4))"
+python -B chartplus/linear.py
+python -B chartplus/box.py
+python -B center/check.py --boost-only
+python -B center/domain.py
+python -B center/omit.py
+python -B center/omitbox.py
+python -B center/neighborhood.py
+python -B stiffness/check.py
+python -B stiffness/modes.py
+python -B double/check.py --jobs "$((jobs<8 ? jobs : 8))"
+python -B double/inverse.py
+python -B double/box.py
 python -B center/check.py
 python -B center/balls.py
 python -B center/recover.py

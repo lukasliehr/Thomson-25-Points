@@ -71,3 +71,15 @@ The timed run did not regenerate the 345,352,840-map census or compute the indep
 The earlier total ends at 37. The current total includes the extra 12 complete exclusions. These sizes count graph-specific proof payloads and the seven-color table. They exclude the common upstream inputs, source, ledgers and the independent lower-bound and localization data. The compact ZIP also includes the upstream code, the bundled generator, proof text and replay scripts.
 
 Historical 37-map logs refer to the pre-compression matrices at `88533a1`. The 870, 94 and 32 exclusion groups now use smaller matrices with newly checked prices. Their graph sets and tree shapes were preserved. The absolute energy lower-bound inputs are unchanged.
+
+## The 19-map reduction and four-anchor proof
+
+The new results start at the verified 25-map checkpoint. The six [complete exclusions](refined/excluded.csv) were checked on Worldstream with the full integer leaf test. The tests used 8 to 16 workers per tree, sometimes concurrently. Each finished binary tree was matched byte for byte to the decoded compressed input, its cyclic word to the previous list and all leaf paths, tolerances and integer minima to the ledger. The original code had an implementation limit of 40 levels. The new reader accepts up to 80, including the depth-41 tree on word 55.
+
+An initial 1,858-leaf trial for mixed ID 13002488 failed on one leaf by about .000043. The successful tree uses finer coefficient rounding and a tighter interval tolerance on that leaf. Its **entire** corrected tree passed in a new 16-worker run lasting 12 min 53 s, including all 1,858 comparisons. The failed tree contributes nothing to the proof. In all, the six complete trees use 6,448 leaves and 26,835,796 bytes after compression.
+
+Starting with those 19 maps, a separate check used eight [conditional covers](refined/flat.txt) to bound the number and arrangement of nonsimplicial faces. This replay used ten workers and took 11 min 34 s on the shared machine. These exclusions apply only on the indicated flat configurations.
+
+The compact route keeps the 25-map checkpoint and prices the three possible four-quadrilateral hulls there directly. Those 572 leaves take 2,460,580 bytes. A test from a clean extracted compact archive passed the file checks, joins from the stored earlier results, the analytic stages and this flat-hull comparison in **6 min 49.710 s** elapsed, with four workers for the analytic checks and eight for the hulls. That run used an earlier valid list of matchings. The smaller lists of 32 and 14 choices were verified separately. The [support calculation](globalplus/SUPPORT.md) now implies the cofacial bound used in the original census. This shortens the mathematical prerequisites. The historical marked-edge proof remains available in the full research replay.
+
+The stored census, its previous complete generation, and the unchanged graph comparisons up through the 25-map stage were reused. The above measurements concern additional tests. They do not measure a fresh end-to-end rerun of the repository, the time to find the witnesses, or the cost of the missing global classification.

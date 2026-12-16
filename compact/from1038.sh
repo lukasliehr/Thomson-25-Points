@@ -12,3 +12,6 @@ python -B rigorous/check.py --jobs "$jobs" --exclusions-only
 python -B remaining/check.py --jobs "$jobs"
 python -B remaining/shape.py
 bash compact/analytic.sh "$jobs"
+python -B refined/hulls.py --compact --jobs "$((jobs<32 ? jobs : 32))"
+python -B refined/frame.py --compact
+python -B refined/geometry.py --compact

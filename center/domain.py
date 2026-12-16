@@ -1,4 +1,4 @@
-"""Small rational normalization of the 42-coordinate domain."""
+"""Small rational normalizations with one or two omitted points."""
 
 from fractions import Fraction as F
 from pathlib import Path
@@ -10,9 +10,9 @@ from spectral.check import hermite, require
 from tube.moments import legendre, solve
 
 
-def bounds():
+def bounds(two=False):
     b = hermite(["1.9421", "1.7008", "1.2906", ".7477"], 1)
-    K = F(".43")
+    K = F(".47" if two else ".43")
     eta = F(".321")
     h2 = F(".8975")
     require(1 - h2 < eta * eta and 1 + F(".795") == 2 * h2, "pole")
@@ -33,16 +33,29 @@ def bounds():
     norm += (2 * K * K * eta) ** 2 * sum(
         k * (k + 1) * a * a / (2 * b[k]) for k, a in zip((1, 3, 5), odd)
     )
-    room = 25 * even[0] - K * K * (1 + 2 * eta)
+    room = 25 * even[0] - (2 if two else 1) * K * K * (1 + 2 * eta)
     require(room > 0 and room * room > F(".479") * norm, "third anchor")
-    H = F("1.156")
-    t = F(".58")
+    if two:
+        require(
+            9 * F("1.195") ** 2 > F("8.54") + F(".8") * F(".017") + 25 * F(".4") ** 2,
+            "retained pole",
+        )
+    H = F("1.18" if two else "1.156")
+    t = F(".63" if two else ".58")
     require(2 * K * K < 1 and H * H * h2 * (1 - K * K * h2) > 1, "height bound")
     require(H * H < 1 + t * t, "boost bound")
     sep = F(".5838")
-    require(sep > (H + t) * F(".336"), "normalized separation")
-    require((2 / sep) ** 2 * (1 + K) < F("5.43") ** 2 * (1 - K), "coordinate radius")
+    require(sep > (H + t) * F(".322" if two else ".336"), "normalized separation")
+    require(
+        (2 / sep) ** 2 * (1 + K) < F("5.71" if two else "5.43") ** 2 * (1 - K),
+        "coordinate radius",
+    )
     require(2 / sep < F("3.43"), "two charts")
+    if two:
+        print(
+            "40 coordinates. Complex radius < 3.43, boost norm < .63, normalized separation > .322."
+        )
+        return
     print(
         "42 coordinates. Complex radius < 5.43, boost norm < .58, normalized separation > .336."
     )

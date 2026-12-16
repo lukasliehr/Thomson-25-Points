@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full graph generation, compact exclusions, 42-coordinate reductions.
+# Full graph generation, compact exclusions, 39-coordinate reductions.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dest=$(realpath -m "$1")

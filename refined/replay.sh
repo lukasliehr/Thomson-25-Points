@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Requires the verified list of 25 possible maps in remaining/left.txt.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jobs="${1:-8}"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -B refined/check.py --jobs "$jobs"
+python -B refined/hulls.py --jobs "$((jobs<32 ? jobs : 32))"
+python -B refined/frame.py
+python -B refined/geometry.py
+python -B anchors/check.py --jobs "$((jobs<10 ? jobs : 10))" --refined

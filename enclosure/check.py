@@ -34,7 +34,7 @@ def read_trees(file):
     n = int(s.readline())
 
     def node(level):
-        require(level <= 40, "tree depth")
+        require(level <= 80, "tree depth")
         h = s.readline().split()
         if h[0] == b"L":
             require(len(h) == 2 and len(s.read(4 * INTS)) == 4 * INTS, "witness leaf")

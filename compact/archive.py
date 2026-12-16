@@ -13,6 +13,9 @@ SKIP_FOLDERS = {
     "focus",
     "reach",
     "dual",
+    "double",
+    "single",
+    "rank",
 }
 CORE_XZ = {
     "consistency/batch01.xz",
@@ -25,6 +28,11 @@ CORE_XZ = {
     "metricplus/table.xz",
     "metricplus/matrices.xz",
     "metricplus/trees.xz",
+    "anchors/match.xz",
+    "globalplus/radial.xz",
+    "refined/flat0.xz",
+    "refined/flat2.xz",
+    "refined/flat99.xz",
 }
 
 
@@ -39,6 +47,19 @@ def keep(path):
             or str(path).startswith(("rigorous/closed", "remaining/extra"))
             or path.name.endswith(".colors.xz")
         )
+    if path.parts[0] == "refined":
+        return path.name in {
+            "hulls.py",
+            "prove.cpp",
+            "QUADS.md",
+            "four.txt",
+            "FRAME.md",
+            "frame25.txt",
+            "frame.py",
+            "geometry.py",
+        }
+    if path.parts[0] == "globalplus" and path.name in {"counts.py", "count.cpp"}:
+        return False
     if path.parts[0] == "run":
         return path.name in {"census.json", "high_left.txt", "mixed_left.txt"}
     if path.parts[0] == "engine" and path.name in {"account.py", "replay.sh"}:
@@ -80,6 +101,8 @@ def keep(path):
         "check.py",
         "maps.py",
         "hub.txt",
+        "settings.h",
+        "prove.cpp",
     }:
         return False
     return True

@@ -14,7 +14,7 @@ struct Task{
 };
 static std::vector<std::unique_ptr<Task>> todo;
 static void node(std::istream &in,int id,Graph &g,std::array<Range,300>&b,std::string key){
-    check(key.size()<=40);
+    check(key.size()<=80);
     std::string code;check(bool(in>>code));
     if(code=="L"){
         auto t=std::make_unique<Task>();
@@ -31,6 +31,21 @@ static void node(std::istream &in,int id,Graph &g,std::array<Range,300>&b,std::s
     node(in,id,g,b,key+"1");
     b[e]=saved;
 }
+static void verify_leaves(int jobs, const bool* coplanar=nullptr){
+    std::atomic<size_t> first=0;
+    auto run=[&](){
+        curve::Verifier solver;
+        for(;;){
+            size_t i=first.fetch_add(1);if(i>=todo.size())return;
+            auto& t=*todo[i];
+            t.lower=solver.bound(*t.g,t.w,t.B.data(),cert::U*t.eps/1000000,coplanar);
+        }
+    };
+    std::vector<std::thread> pool;
+    for(int i=0;i<jobs&&size_t(i)<todo.size();++i)pool.emplace_back(run);
+    for(auto &p:pool)p.join();
+}
+#ifndef THOMSON_FLAT_PROOF
 int main(int argc,char**argv){
     check(argc==5);
     int jobs=std::stoi(argv[4]);int64_t threshold=std::stoll(argv[3]);
@@ -51,18 +66,7 @@ int main(int argc,char**argv){
         node(data,id,g,b,"");
     }
     check(data.peek()==EOF&&words.empty()&&!todo.empty());
-    std::atomic<size_t> first=0;
-    auto run=[&](){
-        curve::Verifier solver;
-        for(;;){
-            size_t i=first.fetch_add(1);if(i>=todo.size())return;
-            auto& t=*todo[i];
-            t.lower=solver.bound(*t.g,t.w,t.B.data(),cert::U*t.eps/1000000);
-        }
-    };
-    std::vector<std::thread> pool;
-    for(int i=0;i<jobs&&size_t(i)<todo.size();++i)pool.emplace_back(run);
-    for(auto &p:pool)p.join();
+    verify_leaves(jobs);
     bool valid=true;
     for(auto &item:todo){
         auto &t=*item;
@@ -73,3 +77,4 @@ int main(int argc,char**argv){
     check(valid);
     std::cout<<"trees "<<n<<" leaves "<<todo.size()<<std::endl;
 }
+#endif

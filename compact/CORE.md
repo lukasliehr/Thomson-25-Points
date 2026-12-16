@@ -1,6 +1,6 @@
 # Thomson 25, compact mathematical and computational reduction
 
-This archive contains a proof that every minimizing hull triangulation lies in an explicit list of 25 maps, together with a reduction of the continuous problem to **42 real coordinates**. It is a partial computer-assisted proof. The global optimality and uniqueness of the certified local minimum remain open.
+This archive contains a proof that every minimizing hull triangulation lies in an explicit list of 25 maps, with at most **three quadrilateral facets**, together with a reduction of the continuous problem to **39 real coordinates**. It is a partial computer-assisted proof. The global optimality and uniqueness of the certified local minimum remain open.
 
 ## Replay
 
@@ -14,15 +14,16 @@ python -m pip install -r requirements.txt
 bash compact/replay.sh /tmp/thomson25-core 12
 ~~~
 
-The full driver checks the geometric prerequisites, rebuilds the universal tables, regenerates the 513 parts of the spherical map census and checks the graph-specific exclusions. It then verifies the compact moment, spectral, stereographic and conformal comparisons. The proof includes the mathematical arguments in the linked modules. No numerical optimizer is required.
+The full driver checks the geometric prerequisites, rebuilds the universal tables, regenerates the 513 parts of the spherical map census and checks the graph-specific exclusions. It then verifies the moment, support, spectral, local, anchor and partial-matching comparisons and the three conditional flat exclusions. The proof includes the mathematical arguments in the linked modules. No numerical optimizer is required.
 
 ## Reading the result
 
 1. [Structural proof and generation](SMALL.md) take the graph search from 345,352,840 priced triangulations to 11,389 using three tables.
 2. [Seven colors and the subsequent checks](metricplus/README.md) reduce these to 1,038. [Labelled splines](consistency/README.md) reduce them to 168. [Five additional covers](frontier/README.md), the [69-map stage](enclosure/README.md) and [32 more exclusions](rigorous/README.md) leave 37.
 3. [The remaining cases](remaining/README.md) give the final list, the exact exclusion ledger and the paths and possible hulls obtained by forgetting flat diagonals.
-4. The [centroid comparison](metricplus/CENTROID.md), [inertia comparison](metricplus/INERTIA.md) and [spectral gap](spectral/README.md) give graph-independent restrictions. The [42-coordinate reduction](center/OMIT.md) and [domain bound](center/DOMAIN.md) use the [conformal estimate](center/README.md) and the [stereographic tests](chartplus/README.md).
+4. [Support above .812](globalplus/SUPPORT.md) and the [pointwise estimates](globalplus/RADIAL.md) use stationarity. They join [centroid](metricplus/CENTROID.md), [inertia](metricplus/INERTIA.md) and [the spectral gap](spectral/README.md) as restrictions independent of the graph list.
+5. [Recovering four charges](anchors/README.md) gives **39 real variables** modulo rotations and a [shared list of 32 choices](anchors/choices.txt). [The contraction](anchors/SOLVER.md) works on four solid balls and supplies a posterior error test. [Three conditional covers](refined/QUADS.md) exclude the four-quadrilateral case.
+6. [A weighted Hessian trace](globalplus/SPREAD.md) gives at least 31 positive tangent directions. [Propagation on rotation slices](stiffness/SLICE.md) gives at most **16 local variables** on sufficiently small balls. This is separate from the 39-coordinate global reduction.
+7. [The local orbit comparisons](softplus/README.md) and [partial matching theorem](completion/README.md) provide termination tests. For example, matching 17 specified labels near the candidate within total chord distance .0400 forces the full candidate orbit. The argument imposes no starting conditions on the other eight points.
 
-The [local curvature estimate](../stiffness/README.md) bounds the number of local free coordinates by 22 on sufficiently small rotation slices. That estimate and the 42-coordinate global reduction apply to different parameterizations.
-
-The compact route omits the historical proofs it replaces, the separate absolute lower-bound trees, the 47- and 44-coordinate alternatives and various experiments. Their descriptions and links in shared module notes refer to the full project. Run the commands here for this archive. In particular the 42-coordinate proof needs only the boost part of `center/check.py`. It uses no hypothesis that any one of the surviving maps has a unique stationary realization.
+[A common frame](refined/FRAME.md) places all 25 maps on 61 shared edges with just eight possible diagonal changes. Each word needs at most three of those changes. The full project includes a further reduction of the list of maps, an independent energy lower bound, alternative charts and other experiments. Some links in shared module notes refer to those additional files. This archive focuses on the smaller proof above. The continuous search outside the certified regions remains open.

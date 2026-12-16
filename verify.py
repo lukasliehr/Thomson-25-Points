@@ -13,7 +13,7 @@ CORE = [
     "local/edges.py",
     "fan/cover.py",
     "marked/check.py",
-    "marked/edge_bound.py",
+    "globalplus/support.py",
     "marked/density.py",
     "valence/check.py",
     "fan/upper.py",
@@ -39,6 +39,7 @@ def main():
     args = parser.parse_args()
     more = (
         [
+            "marked/edge_bound.py",
             "joint/check.py",
             "link/check.py",
             "contraction/align.py",
