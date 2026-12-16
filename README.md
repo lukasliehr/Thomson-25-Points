@@ -18,6 +18,8 @@ Start with [the new results and proof guide](RESULTS.md), [the 69 remaining cycl
 
 The [extended local tests](reach/README.md) cover a radius-.081 neighborhood of the segment joining the first two dot vectors and a radius-.053 neighborhood of the triangle extending to the 429 reference. A separate [conditional proof](facets/README.md) restricts all eight diagonals if there are four quadrilateral facets.
 
+The [localization calculation](focus/README.md) now gives a permutation and orthogonal alignment with root mean square chord displacement below .275 from the rational candidate reference for every remaining map. [Joint pricing around a vertex](dual/README.md) verifies a gain of more than .008158 for one fixed witness on the six incident faces. This gain is specific to that comparison.
+
 ## Replay the computation
 
 See [the Worldstream replay timings](WORLDSTREAM.md). A fresh machine needs Linux, little-endian 64-bit arithmetic, GCC and G++ with C++20 and signed 128-bit integers, Bash, NumPy and python-flint. Run the following from the repository root. The scratch path must be new.

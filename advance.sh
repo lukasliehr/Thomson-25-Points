@@ -17,3 +17,6 @@ python -B enclosure/structure.py
 python -B flips/check.py
 python -B reach/replay.py
 python -B facets/verify.py --jobs "$((jobs < 32 ? jobs : 32))"
+python -B focus/check.py --jobs "$((jobs < 32 ? jobs : 32))"
+python -B focus/rows.py --jobs "$((jobs < 32 ? jobs : 32))"
+python -B dual/check.py

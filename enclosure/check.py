@@ -54,7 +54,7 @@ def read_trees(file):
     return trees
 
 
-def tree_replay(rows, maps, threshold, jobs):
+def tree_replay(rows, maps, threshold, jobs, on_verified=None):
     require(rows.keys() <= maps.keys(), "tree outside graph list")
     with TemporaryDirectory() as d:
         wd = Path(d)
@@ -92,6 +92,8 @@ def tree_replay(rows, maps, threshold, jobs):
             all(int(a[2]) * 10**7 > threshold * (1 << 42) for a in lines[:-1]),
             "bad leaf bound",
         )
+        if on_verified is not None:
+            on_verified(rows, lines[:-1])
         print(out, end="", flush=True)
         nums = {i: [] for i in rows}
         for entry in lines[:-1]:

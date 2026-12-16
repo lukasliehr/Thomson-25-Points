@@ -1,0 +1,12 @@
+430: 206 leaves, 193719184 boxes, squared edge-dot error < .399682
+All 69 maps: squared normal component < 1.765, aligned RMS chord < .275
+
+real	3m6.741s
+user	8m46.752s
+sys	0m1.228s
+430 and 429: all 50 checked rows imply maximum point displacement < .592
+With the independent inertia bound < .45 the maximum is < .570
+
+real	0m22.618s
+user	0m54.798s
+sys	0m0.443s
