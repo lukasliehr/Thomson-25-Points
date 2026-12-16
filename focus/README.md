@@ -8,6 +8,8 @@ Use the [69-map reduction](../RESULTS.md) and its hypotheses, including stationa
 
 The reference in the second and third assertions is the same candidate center for all the graphs, including 429. The RMS estimate allows some individual displacements larger than .275. These bounds leave a gap to the [local stopping conditions](../tube/README.md).
 
+The [37-map continuation](GAUGE.md) covers every individual point of every remaining map. It also passes from the polar alignment used here to the best orthogonal alignment with the same labels.
+
 ## Replay
 
 From the project directory on a little-endian host with the project's Python packages and C++20 compiler, run
@@ -109,7 +111,7 @@ All eigenvalues of \(K^{1/2}\) lie in \([l,h]\), and \(\|B^{1/2}-\sqrt q I\|_{op
 \]
 Indeed \(p_i(A-kO)=p_i B^{-1/2}(O K^{1/2}-kB^{1/2}O)\). Using the scalar \(k\) absorbs the common contraction. The exact squared norm on the left is \((1-k)^2+k\|x_i-p_i O\|^2\). The checker subdivides \([0,1.765]\) at intervals of width .001 and verifies the desired strict displacement bound.
 
-[rows.py](rows.py) also checks two conditional implications. If the inertia bound is tightened to .45, use \(w=.368\). The same row budget .295 would imply displacement below .570. In fact a budget .323 would then suffice for displacement below .600. These statements can be used with new row witnesses on other graphs. The present individual calculation covers 430 and 429 only.
+[rows.py](rows.py) also checks two conditional implications. If the inertia bound is tightened to .45, use \(w=.368\). The same row budget .295 would imply displacement below .570. In fact a budget .323 would then suffice for displacement below .600. These statements can be used with new row witnesses on other graphs. The 50-row calculation covers 430 and 429. The [additional row tests](GAUGE.md) cover the other 35 surviving maps.
 
 ### Using the two extreme eigenvalues together
 

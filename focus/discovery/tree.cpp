@@ -35,6 +35,7 @@ void optimize(NodeState &v,int rounds,int steps,double sig=.000007){
     copy(v.B.begin(),v.B.end(),py.bounds);
     v.g=fitjob(v.p,rounds,steps,sig,.044,false);
 }
+#ifndef ROW_BRANCH
 int main(int argc,char**argv){
     if(argc<9)return 1;
     int id=atoi(argv[1]);setupcase(id);prepare();init_cost(id,atof(argv[2]));
@@ -67,3 +68,4 @@ int main(int argc,char**argv){
         cout<<step<<" "<<parent.path<<" "<<parent.g<<" "<<opt.e<<" "<<opt.bound<<" "<<pair[0].g<<" "<<pair[1].g<<" max "<<queue.top().g<<" time "<<ms()/1000<<endl;
     }
 }
+#endif

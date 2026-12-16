@@ -1,0 +1,9 @@
+32042485 10548716
+Covered rows 875 terminal domains 1107
+Maximum row price bound 16603025616751577/54116587929600000
+Together with focus/rows.py, maximum displacement < .579 and < .58 in the optimal gauge.
+
+real	0m29.362s
+user	9m18.974s
+sys	0m2.417s
+Uniform chart verification passed

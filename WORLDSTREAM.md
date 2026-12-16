@@ -45,3 +45,9 @@ The [37-map continuation](rigorous/README.md) was computed on the same Worldstre
 The strict leaf computations ran in separate jobs. The three hardest lower-bound inputs were replayed in full from their compressed files after tightening 29 tolerances. The [recorded times](evidence/37-largest.log) give roughly 7 to 10 minutes elapsed per map, with four workers for 8400, five for 429 and seven for 430. These jobs ran concurrently on a shared host. All three used the original directed integer verifier from `enclosure/parallel.cpp`. The [extended projection proof](evidence/37-line.log) and [individual displacements](evidence/37-rows.log) were also checked there. The replay driver now skips the superseded .780 lower-bound computation by default. It still checks every earlier exclusion needed for the input set.
 
 The completed work fits within the proposed one-day budget in the measured runs. No runtime for the missing comparison at the candidate energy has been established.
+
+### Clean replay of the continuation
+
+A fresh local clone of the Git bundle at `88533a1` passed `python -B rigorous/check.py --jobs 24` in **11 min 30.986 s** elapsed on Worldstream. The [compressed transcript](evidence/37-clean.log.xz) contains all 9,043 terminal prices. For every path the tolerance and exact lower numerator agreed with the separately checked instance. This timing starts at the 69-map input and covers the 32 further exclusions, the 37 lower-bound trees and the new inertia test. The census, incidence arguments, local comparisons and additional pointwise bounds have separate checks.
+
+The [uniform chart supplement](focus/GAUGE.md) uses 1,107 leaves for the other 875 map and vertex pairs. It took [29.362 seconds elapsed](evidence/37-individual.log) on 24 workers. The prior 50 row comparisons are reused. The two stages together put all 37 maps in the same optimal rotation gauge.

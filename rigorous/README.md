@@ -53,6 +53,10 @@ For any minimizing hull, each triangulation has diameter four, at most one four 
 
 Removing the marked flat diagonals and identifying isomorphic unsplit maps gives upper counts 113, 129, 52 and 6 for one through four quadrilaterals respectively. The [proof and simultaneous price test](FLATS.md) restrict the incidences, the eight ordered lengths and two aggregate length statistics when there are four.
 
+## Common coordinate domain
+
+The [new row bounds](../focus/GAUGE.md) give the same 47-dimensional gauge slice around the candidate for every remaining map. In this gauge, all 25 displacements are strictly below .58 and their root mean square is below .275. These bounds hold simultaneously, after one label matching and one orthogonal transformation.
+
 ## Continuing the search
 
 The [optional refinement tool](refine.py) starts at one of the checked maps, restores all the current branch restrictions and tries to raise its lower bound. For example, the following produced a seven-leaf comparison above 243.795 for high ID 398 on the development machine.

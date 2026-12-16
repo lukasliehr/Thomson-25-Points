@@ -19,7 +19,7 @@ struct Projected:Poly {
 #undef Poly
 namespace cert{
 static curve::Verifier proof;
-void project(std::istream &in){
+void project(std::istream &in, bool restricted){
     I Q[25][25];
     for(int i=0;i<25;i++)for(int j=0;j<25;j++){
         int h;check(bool(in>>h)&&h>=-200000000&&h<=200000000);
@@ -44,9 +44,15 @@ void project(std::istream &in){
                 w=w+Q[perm[k]-97][a]*Q[perm[k]-97][c];
             lin[e]=2*beta*w;
         }
+        std::array<Range,300>box{};
+        if(restricted){
+            for(int j=0;j<69;j++){
+                check(bool(in>>box[j].lo>>box[j].hi));
+                check(580<=box[j].lo&&box[j].lo<box[j].hi&&box[j].hi<=1175);
+            }
+        }
         curve::Input w;
         check(in.get()=='\n'&&bool(in.read(reinterpret_cast<char*>(&w),sizeof(w))));
-        std::array<Range,300>box{};
         constexpr int limits[]={0,0,925,1200,1500,1750};
         for(int j=69;j<300;j++) box[j]={limits[std::min(5,g.other[j-69].d)],2000};
         ctr=0;uint64_t before=proof.orig.visits;
@@ -59,6 +65,6 @@ void project(std::istream &in){
 }
 }
 int main(int argc,char**argv){
-    cert::check(argc==2);std::ifstream in(argv[1],std::ios::binary);
-    cert::project(in);
+    cert::check(argc==2||(argc==3&&std::string(argv[2])=="--restricted"));std::ifstream in(argv[1],std::ios::binary);
+    cert::project(in,argc==3);
 }

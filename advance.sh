@@ -24,5 +24,6 @@ python -B rigorous/paths.py
 python -B rigorous/hulls.py
 python -B rigorous/diagonals.py --jobs "$((jobs < 16 ? jobs : 16))"
 python -B focus/rows.py --jobs "$((jobs < 32 ? jobs : 32))"
+python -B focus/individual.py --jobs "$((jobs < 32 ? jobs : 32))"
 python -B reach/caps.py
 python -B reach/box.py

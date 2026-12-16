@@ -45,3 +45,11 @@ with open('cases','w') as allcases,open('rows_all','w') as rows:
         print(i,words[i],p,file=allcases)
         if i in {'59','60'}:
             for j in range(25):print(i,words[i],p,1<<j,file=rows)
+
+# Provide all 875 one-bit objectives left after the two original row checks.
+remaining={r.split()[0] for r in (root/'rigorous/left.txt').read_text().splitlines()}-{'59','60'}
+with open('rows_remaining','w') as f:
+    for l in Path('cases').read_text().splitlines():
+        if l.split()[0] in remaining:
+            for j in range(25):
+                print(l,1<<j,file=f)

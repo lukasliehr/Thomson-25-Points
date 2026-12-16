@@ -42,7 +42,7 @@ def point_estimate(inertia, spread, budget, target):
         require(radius**2 - (1 - k) ** 2 < k * target**2, "individual displacement")
 
 
-def joint_spread():
+def joint_spread(budget=".29431", target=".566"):
     # Bound both extreme eigenvalues of X^T X simultaneously, given the
     # inertia estimate from rigorous/check.py. The 25 row prices are unchanged.
     q, M, spread = A(25) / 3, A(".425"), A(".348")
@@ -54,11 +54,11 @@ def joint_spread():
         for j in range(1765):
             l = (q - b - A(j + 1) / 1000).sqrt()
             k = (h + l) / (2 * q.sqrt())
-            radius = (A(".29431") - A(j) / 25000).sqrt() + A(".348") * (
+            radius = (A(budget) - A(j) / 25000).sqrt() + A(".348") * (
                 (h - l) / 2 + k * A(".007")
             )
             require(
-                radius**2 - (1 - k) ** 2 < k * A(".566") ** 2, "joint eigenvalue bound"
+                radius**2 - (1 - k) ** 2 < k * A(target) ** 2, "joint eigenvalue bound"
             )
 
 
