@@ -27,3 +27,9 @@ python -B focus/rows.py --jobs "$((jobs < 32 ? jobs : 32))"
 python -B focus/individual.py --jobs "$((jobs < 32 ? jobs : 32))"
 python -B reach/caps.py
 python -B reach/box.py
+python -B remaining/check.py --jobs "$jobs"
+python -B remaining/shape.py
+bash compact/analytic.sh "$jobs"
+python -B center/check.py
+python -B center/balls.py
+python -B center/recover.py

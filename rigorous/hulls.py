@@ -15,7 +15,7 @@ from maps import read, write, parse, all_edges, require, key
 from match import check as isomorphism
 
 
-def classes(source):
+def classes(source, *, independent=False):
     require(source.items() <= words(ROOT / "enclosure/left.txt").items(), "input words")
     transitions = index(source)
     faces = {
@@ -27,6 +27,7 @@ def classes(source):
     def collect(_, current, n):
         # The 69-map theorem already excludes more than four.
         if n > 4:
+            require(not independent, "five or more possible flat diagonals")
             return
         for i, S in sorted(current, key=lambda z: (z[0], sorted(z[1]))):
             g = read(source[i])

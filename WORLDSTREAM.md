@@ -51,3 +51,23 @@ The completed work fits within the proposed one-day budget in the measured runs.
 A fresh local clone of the Git bundle at `88533a1` passed `python -B rigorous/check.py --jobs 24` in **11 min 30.986 s** elapsed on Worldstream. The [compressed transcript](evidence/37-clean.log.xz) contains all 9,043 terminal prices. For every path the tolerance and exact lower numerator agreed with the separately checked instance. This timing starts at the 69-map input and covers the 32 further exclusions, the 37 lower-bound trees and the new inertia test. The census, incidence arguments, local comparisons and additional pointwise bounds have separate checks.
 
 The [uniform chart supplement](focus/GAUGE.md) uses 1,107 leaves for the other 875 map and vertex pairs. It took [29.362 seconds elapsed](evidence/37-individual.log) on 24 workers. The prior 50 row comparisons are reused. The two stages together put all 37 maps in the same optimal rotation gauge.
+
+## The 25-map compact replay
+
+From an extracted compact archive on Worldstream, `compact/continuation.sh` passed in **13 min 39.660 s** elapsed with 28 requested workers. Input was the stored census reduced to 11,389 words using the previously verified color labels, with the input digest checked. The [compressed transcript](evidence/25-continuation.log.xz) covers the seven-color filter, the matrix and adaptive joins to 1,038, all subsequent exclusions, the unsplit hull check and the 42-coordinate reductions through the four example boxes. All 11,894 tolerance and numerator records of the 94, 32 and 12 tree batches matched the independent per-batch runs exactly. The individual 1,038-row and analytic proofs have also been run separately.
+
+The timed run did not regenerate the 345,352,840-map census or compute the independent absolute lower-bound trees. It preceded the addition of the Euclidean shape neighborhoods and local stiff-subspace checks. The [final archive check](evidence/25-core.log) verifies the archive hashes, the set joins and the entire analytic supplement including those additional tests. Its tally portion omits numerical tree bounds. The earlier generation evidence is unchanged. The smaller proof remains a reduction of the search, with no established time bound for the outstanding global comparison.
+
+| Graph exclusion data | Previous bytes | Current bytes |
+|---|---:|---:|
+| 11,389 to 1,038 | 43,893,304 | 6,238,920 |
+| 1,038 to 168 | 15,111,372 | 5,925,372 |
+| 168 to 163 | 1,106,616 | 1,106,616 |
+| 163 to 69 | 23,284,608 | 7,937,456 |
+| 69 to 37 | 59,453,276 | 21,644,924 |
+| 37 to 25 | — | 22,663,776 |
+| **Total from 11,389** | **142,849,176** | **65,517,064** |
+
+The earlier total ends at 37. The current total includes the extra 12 complete exclusions. These sizes count graph-specific proof payloads and the seven-color table. They exclude the common upstream inputs, source, ledgers and the independent lower-bound and localization data. The compact ZIP also includes the upstream code, the bundled generator, proof text and replay scripts.
+
+Historical 37-map logs refer to the pre-compression matrices at `88533a1`. The 870, 94 and 32 exclusion groups now use smaller matrices with newly checked prices. Their graph sets and tree shapes were preserved. The absolute energy lower-bound inputs are unchanged.

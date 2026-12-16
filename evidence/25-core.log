@@ -1,0 +1,91 @@
+Core files 312 bytes 67103687
+Counting only. Numerical checks were skipped.
+Additional exclusions 870
+Remaining 168 including 74 without a four
+The continuous global proof is still open.
+Remaining after upper-cutoff exclusions 69
+Stopped at the 69-map list. Historical lower bound omitted.
+closed01.xz trees 16
+closed02.xz trees 8
+closed03.xz trees 4
+closed04.xz trees 4
+New exclusions 32 remaining 37
+Stopped after the 37-map reduction. No global energy floor requested.
+extra01.xz 1 maps
+extra02.xz 3 maps
+extra03.xz 6 maps
+extra04.xz 1 maps
+extra05.xz 1 maps
+Coverage only. Numerical inequalities skipped.
+New exclusions 12 remaining maps 25
+Continuous global comparison still open.
+Profile counts (fours, sevens) {(0, 0): 14, (0, 1): 7, (1, 0): 4}
+Distances to 8400 on the stored paths {0: 1, 1: 6, 2: 17, 3: 1}
+All but high 57 have paths of at most two flips.
+diagonals 1 possible labeled sets in representatives 168
+diagonals 2 possible labeled sets in representatives 348
+diagonals 3 possible labeled sets in representatives 253
+diagonals 4 possible labeled sets in representatives 47
+Hull degree profiles (omitted, threes, fours, sevens) {(1, 0, 0, 0): 109, (1, 0, 0, 1): 27, (1, 0, 1, 0): 32, (2, 0, 0, 0): 255, (2, 0, 0, 1): 27, (2, 0, 1, 0): 64, (2, 0, 2, 0): 2, (3, 0, 0, 0): 196, (3, 0, 0, 1): 5, (3, 0, 1, 0): 52, (4, 0, 0, 0): 33, (4, 0, 1, 0): 14}
+Possible hull counts by number of quadrilaterals {1: 68, 2: 70, 3: 26, 4: 3}
+No four and seven coexist. The only possible hull with two fours has two adjacent quadrilaterals.
+Centroid norm < 0.0012 and unnormalized quadrupole error < 5/6.
+Bernstein intervals (20, 23) tridiagonal pivots 16
+Sum norm <= 16442450980977421/1000000000001000000 < .01645, centroid norm < .000658
+Bernstein counts (25, 16, 22) pivots 209 quotient -4602825565435507453/22499999999745000000
+Bernstein counts (21, 27, 16) pivots 209 quotient 3301337859662613101/15000000000060000000
+All inertia eigenvalues minus 25/3 in (-.1934,.202), Frobenius error < .274
+Stress gap 11/4 on the orthogonal complement of the constants and coordinates.
+Loss bins 34 largest squared Frobenius bound below 104986 / 100000
+Normalized Laplacian, fifth eigenvalue > 52/41.
+With the alignment and inertia bounds, the reference complement has gap > 2.11.
+All 625 direct LG intervals contain zero. The radius .010 chord box is excluded.
+Label 1, K=205/1000 verified, cumulative CPU 15.04s
+Label 6066, K=198/1000 verified, cumulative CPU 15.64s
+Label 429, K=178/1000 verified, cumulative CPU 16.29s
+Label 0, K=202/1000 verified, cumulative CPU 17.09s
+Label 1, K=160/1000 verified, cumulative CPU 28.80s
+Label 0, K=154/1000 verified, cumulative CPU 31.22s
+Label 1, K=131/1000 verified, cumulative CPU 42.03s
+Label 0, K=125/1000 verified, cumulative CPU 44.80s
+Label 0 passed with affine budget .0048
+Label 1 passed with affine budget .0052
+Label 429 passed with affine budget .009
+Label 6066 passed with affine budget .0105
+Label segment passed with affine budget .00033
+Label 0: all-pair radii 357/1000 and 575/1000, span budget 32/1000
+Label 1: all-pair radii 374/1000 and 584/1000, span budget 33/1000
+Label 429: all-pair radii 509/1000 and 509/1000, span budget 23/1000
+Label 6066: all-pair radii 567/1000 and 567/1000, span budget 30/1000
+Segment 0 to 1, radius 219/1000
+Segment 0 to 429, radius 76/1000
+Segment 429 to 6066, radius 360/1000
+Boost curvature > 375/2 on the entire hyperbolic parameter space
+Centering distance < .001001 and energy increase < .000123
+42 coordinates. Complex radius < 5.43, boost norm < .58, normalized separation > .336.
+Every admissible triangulation has a chord shorter than .75.
+At half rapidity up to 71/1000 midpoint missing-chord ratio below 10
+At half rapidity up to 1/250 midpoint missing-chord ratio below 81/10
+At half rapidity up to 1/400 midpoint missing-chord ratio below 757/100
+At most one stationary completion for a fixed 24-point conformal class and short anchor.
+For admissible trials the relative rapidity is at most the sum of boost gradient norms divided by 29.
+42 variables 0 anchor, missing point, unit label, pole (1, 6, 16, 20) correction [0.0008812579465152263690856395859 +/- 2.54e-32]
+42 variables 1 anchor, missing point, unit label, pole (10, 11, 13, 15) correction [0.001210607967176357747379672418 +/- 2.69e-31]
+42 variables 429 anchor, missing point, unit label, pole (5, 6, 2, 18) correction [0.0007779874286558264735908601445 +/- 4.68e-33]
+42 variables 6066 anchor, missing point, unit label, pole (2, 8, 12, 15) correction [0.0006106599377129857403662067169 +/- 4.30e-32]
+42-coordinate ball 0 radius 71 / 100000, aligned distance below [0.105455470446549381264636412 +/- 3.82e-28]
+42-coordinate ball 1 radius 56 / 100000, aligned distance below [0.102866737331907263462345867 +/- 2.11e-28]
+42-coordinate ball 429 radius 62 / 100000, aligned distance below [0.088928663462312374405017137 +/- 1.11e-28]
+42-coordinate ball 6066 radius 54 / 100000, aligned distance below [0.088733427454471588830934772 +/- 4.44e-28]
+Inverse chord powers 2 row sum < 22
+Inverse chord powers 3 row sum < 27
+Inverse chord powers 4 row sum < 40
+Inverse chord powers 6 row sum < 104
+Inverse chord powers 8 row sum < 300
+Hessian Lipschitz bound 640. Uniform slice radius .0035, 25 directions above .06.
+Label 0 stiff 39 remaining 8
+Label 1 stiff 39 remaining 8
+Label 429 stiff 39 remaining 8
+Label 6066 stiff 39 remaining 8
+The 42-coordinate reduction has passed. The global comparison remains open.
+Clean compact archive checks passed

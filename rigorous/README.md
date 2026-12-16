@@ -1,5 +1,7 @@
 # From 69 triangulations to 37
 
+The [next stage](../remaining/README.md) reduces this checkpoint to 25 maps. The lower bound below is retained.
+
 **This is a partial global proof.** Write $X=(x_1,\ldots,x_{25})^T$ for the rows of 25 unit vectors and $E_{25}$ for the minimum of $\sum_{i<j}|x_i-x_j|^{-1}$. The results in this directory, together with the [preceding reductions](../RESULTS.md), give
 $$
 \boxed{243.79001030647 < \frac{1072199804270398}{2^{42}}

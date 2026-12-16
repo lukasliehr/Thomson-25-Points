@@ -66,6 +66,9 @@ def check(args):
     left = residual(inputs, removed)
     require(text_for(left) == (HERE / "left.txt").read_text(), "incorrect residue")
     print("New exclusions", len(removed), "remaining", len(left), flush=True)
+    if args.exclusions_only:
+        print("Stopped after the 37-map reduction. No global energy floor requested.")
+        return
     covered, actual = stage("lower", FLOOR, left, args)
     require(covered == left.keys(), "missing lower bound")
     if args.tally:
@@ -82,4 +85,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--tally", action="store_true")
+    parser.add_argument("--exclusions-only", action="store_true")
     check(parser.parse_args())
