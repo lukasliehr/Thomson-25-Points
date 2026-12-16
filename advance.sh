@@ -15,3 +15,5 @@ python -B frontier/check.py --jobs "$jobs"
 python -B enclosure/check.py --jobs "$jobs"
 python -B enclosure/structure.py
 python -B flips/check.py
+python -B reach/replay.py
+python -B facets/verify.py --jobs "$((jobs < 32 ? jobs : 32))"

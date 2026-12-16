@@ -1,0 +1,14 @@
+diagonals 1 possible labeled sets in representatives 591
+diagonals 2 possible labeled sets in representatives 1787
+diagonals 3 possible labeled sets in representatives 2285
+diagonals 4 possible labeled sets in representatives 1124
+diagonals 5 possible labeled sets in representatives 164
+Hull degree profiles (omitted, threes, fours, sevens) {(1, 0, 0, 0): 205, (1, 0, 0, 1): 63, (1, 0, 1, 0): 270, (1, 0, 1, 1): 53, (2, 0, 0, 0): 539, (2, 0, 0, 1): 75, (2, 0, 1, 0): 1036, (2, 0, 1, 1): 61, (2, 0, 2, 0): 76, (3, 0, 0, 0): 505, (3, 0, 0, 1): 23, (3, 0, 1, 0): 1449, (3, 0, 1, 1): 9, (3, 0, 2, 0): 299, (4, 0, 0, 0): 135, (4, 0, 1, 0): 726, (4, 0, 2, 0): 263, (5, 0, 1, 0): 130, (5, 0, 2, 0): 34}
+Admissible four-flat states 1124 active pairs of witnesses 59
+Certified orientations 118
+Minimum numerators in units of 2^-42 1072343273082407 1072344665697939 1072320102560716 1072309461833654
+diagonals 1 possible labeled sets in representatives 591
+diagonals 2 possible labeled sets in representatives 1787
+diagonals 3 possible labeled sets in representatives 2285
+Hull degree profiles (omitted, threes, fours, sevens) {(1, 0, 0, 0): 205, (1, 0, 0, 1): 63, (1, 0, 1, 0): 270, (1, 0, 1, 1): 53, (2, 0, 0, 0): 539, (2, 0, 0, 1): 75, (2, 0, 1, 0): 1036, (2, 0, 1, 1): 61, (2, 0, 2, 0): 76, (3, 0, 0, 0): 505, (3, 0, 0, 1): 23, (3, 0, 1, 0): 1449, (3, 0, 1, 1): 9, (3, 0, 2, 0): 299}
+The eight diagonals in any four-quadrilateral hull satisfy all four bounds.

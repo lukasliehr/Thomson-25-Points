@@ -16,6 +16,8 @@ Start with [the new results and proof guide](RESULTS.md), [the 69 remaining cycl
 * [Changing flat diagonals](flips/README.md) shows that the true convex hull has only triangles and at most four quadrilateral facets. Each remaining triangulation shares at least 66 edges up to relabeling with the candidate triangulation. Three templates suffice to obtain at least 67 common edges.
 * [Four enlarged stopping regions](tube/README.md) cover the segment joining the two reference dot vectors for the candidate and a nearby saddle, and neighborhoods of two further saddles. A separate [force correction](forces/README.md) excludes a region that its underlying uncorrected price envelope cannot exclude. The [binary-state calculation](patterns/README.md) and [earlier diagnostics](PROGRESS.md) show how much localization remains.
 
+The [extended local tests](reach/README.md) cover a radius-.081 neighborhood of the segment joining the first two dot vectors and a radius-.053 neighborhood of the triangle extending to the 429 reference. A separate [conditional proof](facets/README.md) restricts all eight diagonals if there are four quadrilateral facets.
+
 ## Replay the computation
 
 See [the Worldstream replay timings](WORLDSTREAM.md). A fresh machine needs Linux, little-endian 64-bit arithmetic, GCC and G++ with C++20 and signed 128-bit integers, Bash, NumPy and python-flint. Run the following from the repository root. The scratch path must be new.
