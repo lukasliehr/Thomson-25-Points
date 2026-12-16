@@ -12,11 +12,17 @@ python -B tube/box.py
 python -B forces/check.py
 python -B consistency/check.py --jobs "$jobs"
 python -B frontier/check.py --jobs "$jobs"
-python -B enclosure/check.py --jobs "$jobs"
+python -B enclosure/check.py --exclusions-only --jobs "$jobs"
 python -B enclosure/structure.py
 python -B flips/check.py
 python -B reach/replay.py
 python -B facets/verify.py --jobs "$((jobs < 32 ? jobs : 32))"
 python -B focus/check.py --jobs "$((jobs < 32 ? jobs : 32))"
-python -B focus/rows.py --jobs "$((jobs < 32 ? jobs : 32))"
 python -B dual/check.py
+python -B rigorous/check.py --jobs "$jobs"
+python -B rigorous/paths.py
+python -B rigorous/hulls.py
+python -B rigorous/diagonals.py --jobs "$((jobs < 16 ? jobs : 16))"
+python -B focus/rows.py --jobs "$((jobs < 32 ? jobs : 32))"
+python -B reach/caps.py
+python -B reach/box.py

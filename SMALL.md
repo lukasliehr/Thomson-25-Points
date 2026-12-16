@@ -1,6 +1,6 @@
 # Compact reduction for 25 points
 
-This is the smaller replay option. It reduces the search for a global Thomson minimizer to 11,389 triangulations using three shared color tables. It also checks structural restrictions, including [three-connectivity and the degree-three bound](short/README.md) for the short graph. It does not settle the global problem. The larger package includes the additional graph-specific certificates reaching 69 triangulations and a global energy bracket.
+This is the smaller replay option. It reduces the search for a global Thomson minimizer to 11,389 triangulations using three shared color tables. It also checks structural restrictions, including [three-connectivity and the degree-three bound](short/README.md) for the short graph. It does not settle the global problem. The larger package includes the additional graph-specific certificates reaching 37 triangulations and a global energy bracket.
 
 Use CPython 3.13, NumPy, python-flint, GCC and G++ on Linux. Run from this directory. The supplied scratch path must be new.
 

@@ -93,4 +93,5 @@ int main(int argc,char**argv){
      bool pass=tree(name,start,depth,steps);
      cout<<"done "<<name<<" "<<pass<<" "<<trials<<" "<<(ms()-time0)*.001<<endl;
    }
+   return 0;
 }

@@ -222,6 +222,9 @@ def check(args):
         len(left) == 69 and text_for(left) == (HERE / "left.txt").read_text(),
         "wrong final residue",
     )
+    if args.exclusions_only:
+        print("Stopped at the 69-map list. Historical lower bound omitted.")
+        return
     deep = read_trees(HERE / "difficult.xz")
     require(deep.keys() <= left.keys(), "incorrect lower-bound graph")
     verified = {}
@@ -253,4 +256,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tally", action="store_true")
     ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--exclusions-only", action="store_true", help="stop before the superseded lower-bound stage")
     check(ap.parse_args())

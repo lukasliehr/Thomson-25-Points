@@ -8,7 +8,7 @@ def setup():
     return plane()
 
 
-def accepts(dots,*,graph430=False):
+def accepts(dots,*,graph430=False,extended=False):
     """Use only on a putative global minimizer. Inputs are Arb dot intervals."""
     edges,p,axes,L,u,v=setup()
     d=[dots[e]-x for e,x in zip(edges,p)]
@@ -18,7 +18,7 @@ def accepts(dots,*,graph430=False):
     if test(0,0,'.1') or test(L,0,'.1') or test(u,v,'.08'):
         return True
     x=dot(d,s)
-    if graph430 and test(x.mid(),0,'.042'):
+    if graph430 and test(x.mid(),0,'.054' if extended else '.042'):
         return True
     # Round two proposed convex combinations to exact dyadic coefficients.
     n=2**20
@@ -38,5 +38,6 @@ if __name__=="__main__":
     require(accepts(sample((L+u)/3,v/3,'.0063')))
     require(accepts(sample(-1,0,'.005'),graph430=True))
     require(not accepts(sample(-1,0,'.005')))
+    require(accepts(sample(-1,0,'.0064'),graph430=True,extended=True))
     require(not accepts(sample(0,0,'.2'),graph430=True))
     print("Example interval predicates passed.")

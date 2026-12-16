@@ -43,6 +43,8 @@ In addition, the entire radius-0.08 ball about $r$ on these same 430
 coordinates is excluded, even when the comparison tuple has a different
 hull.
 
+The [extended endpoint check](EXTENSION.md) raises the infinite-line radius in item 3 to **.054** using the later inertia bound. The original .042 proof below is independent of that additional stage. Pass `extended=True` together with `graph430=True` to the interval predicate only after the extended proof.
+
 ## Replay
 
 After [the tube calculation](../tube/README.md), run

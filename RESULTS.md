@@ -1,4 +1,6 @@
-# The 69 remaining maps
+# The 69-map checkpoint
+
+The [later reduction](rigorous/README.md) proves a stronger lower bound and leaves 37 maps. This document describes the preceding stage.
 
 For 25 unit vectors write $E=\sum_{i<j}|x_i-x_j|^{-1}$. Let $E_{25}$ be the minimum. The new computer-assisted reduction gives
 $$

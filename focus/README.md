@@ -4,7 +4,7 @@ Use the [69-map reduction](../RESULTS.md) and its hypotheses, including stationa
 
 * **Graph 430.** In this labeling, the sum of the 69 squared errors in edge dot products is below **.399682**. The earlier [two-state calculation](../patterns/README.md) gave .514316.
 * **All 69 maps.** For every possible triangulation in the list, there is a specified permutation to the candidate labels. A suitable orthogonal transformation then gives **root mean square chord displacement below .275** from \(P\). The label match is part of each certificate. No continuity through flips is required.
-* **Graphs 430 and 429.** With the same labeling and the same orthogonal transformation as in the second assertion, **every** point has chord displacement below .592. This last assertion uses the [inertia bound](../tube/MOMENTS.md). With the independent inertia bound below .45, the same certificates give a strict bound of .570.
+* **Graphs 430 and 429.** With the same labeling and the same orthogonal transformation as in the second assertion, **every** point has chord displacement below .592. This last assertion uses the [inertia bound](../tube/MOMENTS.md). With the [new inertia inequality](../rigorous/INERTIA.md), the same certificates give a strict bound of **.566**.
 
 The reference in the second and third assertions is the same candidate center for all the graphs, including 429. The RMS estimate allows some individual displacements larger than .275. These bounds leave a gap to the [local stopping conditions](../tube/README.md).
 
@@ -110,6 +110,14 @@ All eigenvalues of \(K^{1/2}\) lie in \([l,h]\), and \(\|B^{1/2}-\sqrt q I\|_{op
 Indeed \(p_i(A-kO)=p_i B^{-1/2}(O K^{1/2}-kB^{1/2}O)\). Using the scalar \(k\) absorbs the common contraction. The exact squared norm on the left is \((1-k)^2+k\|x_i-p_i O\|^2\). The checker subdivides \([0,1.765]\) at intervals of width .001 and verifies the desired strict displacement bound.
 
 [rows.py](rows.py) also checks two conditional implications. If the inertia bound is tightened to .45, use \(w=.368\). The same row budget .295 would imply displacement below .570. In fact a budget .323 would then suffice for displacement below .600. These statements can be used with new row witnesses on other graphs. The present individual calculation covers 430 and 429 only.
+
+### Using the two extreme eigenvalues together
+
+The stronger calculation verifies $y_i<.29431$ on every one of the 50 rows. Let $-a,b$ be the smallest and largest eigenvalues of $X^TX-(25/3)I$. Since the trace is zero, the third eigenvalue is $a-b$. The [inertia estimate](../rigorous/INERTIA.md) gives
+$$
+a^2+b^2+(a-b)^2 < M^2,\qquad M=.425.
+$$
+Thus $a,b<.348$ and $2b\le a+\sqrt{2M^2-3a^2}$. On an interval $a\in[u,v]$ use $b\le\min(.348,(v+\sqrt{2M^2-3u^2})/2)$ and $a\le v$ in the preceding polar estimate. The checker uses 35 intervals of width .01 for $a$, combined with the same 1,765 intervals for $s$. This proves maximum displacement below .566 on 430 and 429, using no new row coefficients.
 
 ## Discovery
 

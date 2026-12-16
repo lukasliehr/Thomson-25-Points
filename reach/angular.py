@@ -32,11 +32,17 @@ def derivatives(V):
     return f,g
 
 
-def hess(f,u):
+def hess(f,u,center,rad):
     mid=[x.mid() for x in f]
     d=[f[i-2]*f[i-1]-f[i] for i in range(3)]
     require(all(-1<x<1 for x in f))
     H=determinant(*mid)+2*dot(d,[x-y for x,y in zip(f,mid)])
+    # The arguments lie in the Euclidean ball as well as the box.
+    # The quadratic part of the determinant is h^T (Gram - 2 I) h.
+    require(determinant(*center)>0)
+    grad=[center[i-2]*center[i-1]-center[i] for i in range(3)]
+    H2=determinant(*center)-2*rad*dot(grad,grad).sqrt()-2*rad**2-2*(rad/A(3).sqrt())**3
+    H=max(H.lower(),H2.lower()).union(H.upper())
     require(H>0)
     root=H.sqrt()
     rows=[]
@@ -61,7 +67,7 @@ def bound_hess(V,mu,radius,steps=4):
         for n in range(1,steps+1):
             t=radius*n/steps
             c=[x+A(0,t.abs_upper()) for x in vv]
-            rows=hess(c,u)
+            rows=hess(c,u,vv,t)
             for i,v in enumerate(rows):
                 top[i]+=v*(2*steps+1-2*n)/steps**2
         for k,r in zip(trip,top):
@@ -101,7 +107,7 @@ def check(p0,d,mask,radius,a,b):
         slope=dot(n,d)
         if base+abs(slope)*half+radius*(dot(n,n)-slope**2).sqrt()<0:
             continue
-        if b>A('.137'):
+        if b>A('.20'):
             return False
         if S is None:
             F,G=derivatives(V)

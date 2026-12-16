@@ -57,19 +57,28 @@ def profile(c,bound,radius,angle):
     visit([-1]*3,[1]*3,1)
     return count
 
-def stress(P,edges):
+def stress(P,edges,*,exterior_radius=None):
     S=Mat(25,25)
     tri=triangle_list(edges)
     # The profiles have Taylor weights (7,5,3,1)/16.
-    bounds=[10,13,21,50]
-    require(sum(w*k for w,k in zip([7,5,3,1],bounds))<=16*16)
+    if exterior_radius is None:
+        bounds=[10,13,21,50]
+        radius,limit,sine=A(".1"),16,A(".87")
+        angles=list(map(A,["5.4","6.5","8.5","12.6"]))
+    else:
+        # Only for a known oriented 430 triangulation in reach/caps.py.
+        require(0<exterior_radius<=A(".091001"))
+        bounds=[13,17,25,70]
+        radius,limit,sine=exterior_radius,21,A(".90")
+        angles=[A(1000)]*4
+    require(sum(w*k for w,k in zip([7,5,3,1],bounds))<=limit*16)
     counts=[0]*4
     for f in tri:
         sides=[(f[i-2],f[i-1]) for i in range(3)]
         c=[dot(P[i],P[j]) for i,j in sides]
-        require(all(0<x<A(".78") and 1-x*x<A(".87")**2 for x in c))
+        require(all(0<x<A(".78") and 1-x*x<sine**2 for x in c))
         for k,b in enumerate(bounds):
-            counts[k]+=profile(c,b,A(k+1)/40,A(["5.4","6.5","8.5","12.6"][k]))
+            counts[k]+=profile(c,b,A(k+1)*radius/4,angles[k])
         for (i,j),u in zip(sides,c):
             h=(sum(c)-1-2*u)/((1+u)*det(c).sqrt())/2
             S[i,j]+=h
@@ -127,7 +136,7 @@ def safe_fold(P,i,j,k,l,limit=1500):
     return visit([-1024]*5,[1024]*5)
 
 
-def orientation(P,edges):
+def orientation(P,edges,*,reference_only=False):
     from kernel import cross
     from collections import Counter
     tri=triangle_list(edges)
@@ -137,10 +146,11 @@ def orientation(P,edges):
         k,l=[v for t in (a,b) for v in tri[t] if v not in (i,j)]
         normal=cross(P[i],P[j])
         require(dot(P[k],normal)*dot(P[l],normal)<0)
-        if groups[a]!=groups[b] and safe_fold(P,i,j,k,l):
+        if not reference_only and groups[a]!=groups[b] and safe_fold(P,i,j,k,l):
             groups=[groups[a] if t==groups[b] else t for t in groups]
     sizes=Counter(groups)
-    print("Triangle groups from adjacent pairs",sorted(sizes.values()),flush=True)
+    if not reference_only:
+        print("Triangle groups from adjacent pairs",sorted(sizes.values()),flush=True)
     main=max(sizes,key=sizes.get)
     angles={}
     for i in vertices:
@@ -162,6 +172,8 @@ def orientation(P,edges):
             k=links[k]
         require(k==root)
         require(abs(sum(angles[i,t] for t in incident)-2*A.pi())<A('.001'))
+    if reference_only:
+        return
     while len(set(groups))>1:
         old=len(set(groups))
         for i in vertices:

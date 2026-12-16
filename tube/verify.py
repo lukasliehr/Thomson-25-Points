@@ -51,8 +51,8 @@ def directions(V,L,fine):
     return V*B
 
 
-def metric(P,T,D,W,fine,edges):
-    norm(W,'1.34' if fine else '1.88')
+def metric(P,T,D,W,fine,edges,*,exterior=False):
+    norm(W,'1.914' if exterior else ('1.34' if fine else '1.88'))
     # Symmetric tensor for <Dt,Z(t)> in t=W y.
     w=W.tolist()
     U=[Mat(T[2*i:2*i+2]).transpose()*Mat(w[2*i:2*i+2]) for i in vertices]
@@ -66,7 +66,7 @@ def metric(P,T,D,W,fine,edges):
     raw=(D*W).transpose()*Mat(rows)
     full=Mat([[ (raw[i,idx[j,k]]+raw[j,idx[i,k]]+raw[k,idx[i,j]])/3
                  for j in J for k in J] for i in J])
-    norm(full,'.19' if fine else '.91')
+    norm(full,'.916' if exterior else ('.19' if fine else '.91'))
 
 
 def contract(fine):

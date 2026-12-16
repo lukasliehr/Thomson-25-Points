@@ -2,7 +2,7 @@
 
 The reference runs on Worldstream used GCC 13.3 and CPython 3.12.3, with NumPy 2.5.5 and python-flint 0.9.0. Use the [replay instructions](README.md) from the repository root in an activated environment. A new scratch directory is required for a fresh enumeration. The host-specific environment, build products, intermediate numerical fits and work logs are separate from the proof files.
 
-## What was rerun
+## What was rerun through the 69-map checkpoint
 
 The entire 513-part search was repeated on the AMD EPYC 9355P using 24 workers. [The elapsed time was 409.85 seconds](evidence/enumeration.log) and the sum of plantri process times was 9,260.28 seconds. [The regenerated counts and every surviving word](evidence/fresh.log) agreed with the local run. The two machines used different processors, Linux distributions and compiler releases. They share the same generator and pruning logic. Repetition checks reproducibility, while the [coverage argument](engine/README.md) is still essential.
 
@@ -37,3 +37,11 @@ On three fixed maps the following counts were observed when raising a common low
 | 243.780 | 218 | 157 | 102 |
 
 Those final three maps already take 477 of the 703 lower-bound leaves. The fitted prices do not currently collapse the remaining gap at the candidate. A proof at the exact minimum will have to stop on a local certificate where equality is possible. Extrapolating the displayed counts to the exact optimum would also ignore this change of stopping criterion.
+
+## Continuation from 69 to 37
+
+The [37-map continuation](rigorous/README.md) was computed on the same Worldstream machine. Its two ledgers contain 4,995 leaves checked at the exclusion threshold and 4,048 checked for the lower bound. The [archive audit](evidence/37-audit.log) records the digests, counts and minimum numerators from matching the decoded trees byte for byte with the numerical inputs. The [structural transcript](evidence/37-geometry.log) covers the paths, canonical hulls and complementary diagonal tests.
+
+The strict leaf computations ran in separate jobs. The three hardest lower-bound inputs were replayed in full from their compressed files after tightening 29 tolerances. The [recorded times](evidence/37-largest.log) give roughly 7 to 10 minutes elapsed per map, with four workers for 8400, five for 429 and seven for 430. These jobs ran concurrently on a shared host. All three used the original directed integer verifier from `enclosure/parallel.cpp`. The [extended projection proof](evidence/37-line.log) and [individual displacements](evidence/37-rows.log) were also checked there. The replay driver now skips the superseded .780 lower-bound computation by default. It still checks every earlier exclusion needed for the input set.
+
+The completed work fits within the proposed one-day budget in the measured runs. No runtime for the missing comparison at the candidate energy has been established.

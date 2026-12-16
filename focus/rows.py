@@ -36,8 +36,30 @@ def point_estimate(inertia, spread, budget, target):
         h = (q + spread).sqrt()
         l = (q - spread - A(j + 1) / 1000).sqrt()
         k = (h + l) / (2 * q.sqrt())
-        radius = (budget - A(j) / 25000).sqrt() + A(".348") * ((h - l) / 2 + k * A(".007"))
+        radius = (budget - A(j) / 25000).sqrt() + A(".348") * (
+            (h - l) / 2 + k * A(".007")
+        )
         require(radius**2 - (1 - k) ** 2 < k * target**2, "individual displacement")
+
+
+def joint_spread():
+    # Bound both extreme eigenvalues of X^T X simultaneously, given the
+    # inertia estimate from rigorous/check.py. The 25 row prices are unchanged.
+    q, M, spread = A(25) / 3, A(".425"), A(".348")
+    require(spread**2 > A(2) / 3 * M**2 and spread < A(".35"), "operator bound")
+    for t in range(35):
+        a, b = A(t) / 100, A(t + 1) / 100
+        upper = min(spread.upper(), ((b + (2 * M * M - 3 * a * a).sqrt()) / 2).upper())
+        h = (q + upper).sqrt()
+        for j in range(1765):
+            l = (q - b - A(j + 1) / 1000).sqrt()
+            k = (h + l) / (2 * q.sqrt())
+            radius = (A(".29431") - A(j) / 25000).sqrt() + A(".348") * (
+                (h - l) / 2 + k * A(".007")
+            )
+            require(
+                radius**2 - (1 - k) ** 2 < k * A(".566") ** 2, "joint eigenvalue bound"
+            )
 
 
 def verify(jobs):
@@ -48,11 +70,14 @@ def verify(jobs):
     for i in range(25):
         for j in range(25):
             require(
-                abs(H[i, j] - A(entries[25 * i + j]) / 10**9) < A("5.1e-10"), "projection entry"
+                abs(H[i, j] - A(entries[25 * i + j]) / 10**9) < A("5.1e-10"),
+                "projection entry",
             )
     require(2300 * 10**11 > 51 * SCALE, "interval radius")
     labels = alignment_labels()
-    words = dict(l.split() for l in (ROOT / "enclosure" / "left.txt").read_text().splitlines())
+    words = dict(
+        l.split() for l in (ROOT / "enclosure" / "left.txt").read_text().splitlines()
+    )
     records = {}
     require(int(data.readline()) == 50, "row count")
     for _ in range(50):
@@ -65,7 +90,8 @@ def verify(jobs):
         require(len(raw) == 4 * LENGTH, "row factors")
         records[i, mask] = f"{i} {words[i]} {p} {m} {b} {k}\n".encode() + raw
     require(
-        not data.read() and set(records) == {(i, 1 << j) for i in ("59", "60") for j in range(25)},
+        not data.read()
+        and set(records) == {(i, 1 << j) for i in ("59", "60") for j in range(25)},
         "coverage",
     )
     with TemporaryDirectory() as work:
@@ -80,7 +106,8 @@ def verify(jobs):
             require([(r[0], int(r[1])) for r in rows] == keys, "complete verification")
             for i, mask, b, v, k, _, count in rows:
                 require(
-                    (U - Fraction(int(v), SCALE)) * 1000 / int(b) < Fraction(295, 1000),
+                    (U - Fraction(int(v), SCALE)) * 1000 / int(b)
+                    < Fraction(29431, 100000),
                     "row budget",
                 )
 
@@ -91,6 +118,8 @@ def verify(jobs):
     # Conditional implications only. This file does not establish inertia < .45.
     point_estimate(A(".45"), A(".368"), A(".295"), A(".570"))
     point_estimate(A(".45"), A(".368"), A(".323"), A(".600"))
+    joint_spread()
+    print("With the independent inertia bound < .425 the maximum is < .566")
     print("430 and 429: all 50 checked rows imply maximum point displacement < .592")
     print("With the independent inertia bound < .45 the maximum is < .570")
 
