@@ -86,7 +86,6 @@ quads,map,remove,fours,sevens,max_incidence,adjacent,hull
 2,1911,0-1 10-11,0,0,1,0,"bcdef,afghc,abhid,acijk,aklmf,aemngb,bfnoph,bgpqic,chqrjd,dirsk,djsle,ekstm,elunf,fmuog,gnuvwp,gowqh,hpwxri,iqxysj,jrytlk,lsyvu,mtvon,outyxw,ovxqp,qwvyr,rxvts"
 2,1911,0-1 17-23,0,0,1,0,"bcdef,afghc,abhid,acijk,aklmnf,aenogb,bfopqh,bgqric,chrsjd,distk,djtle,ektum,eluvn,emvof,fnvpg,govwxq,gpxrh,hqxsi,irytj,jsyulk,ltywvm,muwpon,pvuyx,pwyrq,sxwut"
 2,1911,0-1 21-24,0,0,1,0,"bcdef,afghc,abhid,acijk,aklmnf,aenogb,bfopqh,bgqric,chrsjd,distk,djtle,ektum,eluvn,emvof,fnvpg,govwq,gpxrh,hqxsi,irxytj,jsyulk,ltywvm,muwpon,pvuyx,qwysr,sxwut"
-2,1911,17-23 21-24,0,0,2,1,"bcdef,afghc,abhid,acijk,aklmn,anogb,bfopqh,bgqric,chrsjd,distk,djtle,ektum,eluvn,emvof,fnvpg,govwxq,gpxrh,hqxsi,irxytj,jsyulk,ltywvm,muwpon,pvuyx,pwysrq,sxwut"
 2,1911,7-14 21-24,0,0,1,0,"bcdef,afghc,abhid,acijk,aklmf,aemngb,bfnoph,bgpqic,chqrjd,dirsk,djsle,ekstm,eltunf,fmuog,gnuvwp,gowqh,hpwxi,ixysj,jrytlk,lsyvum,mtvon,outyxw,ovxqp,qwvyr,rxvts"
 2,1912,0-1 13-14,0,1,1,0,"bcdef,afghc,abhid,acijk,aklmf,aemngb,bfnoph,bgpqic,chqrsjd,distk,djtle,ektum,elvnf,fmvog,gnvwxp,goxqh,hpxri,iqxwys,irytj,jsyulk,ltywv,muwon,ovuyrx,owrqp,rwuts"
 2,1912,7-14 15-23,1,0,2,0,"bcdef,afgh,ahijd,acjke,adklmf,aemnb,bnoph,bgpic,chpqrj,cirskd,djstle,ektum,elunf,fmuvog,gnvwqp,goqih,ipowxr,iqxsj,jrxtk,ksxyul,ltyvnm,nuywo,ovyxq,qwytsr,txwvu"

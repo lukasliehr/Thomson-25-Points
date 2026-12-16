@@ -29,3 +29,23 @@ The first target is a **uniform bound on deformation away from the reference con
 Local elimination down to [16 parameters](../stiffness/SLICE.md) is available on small slices anywhere in the competitive region. The radius .00005 in that theorem is a serious limitation for a global cover. The theorem supplies neither a global choice of positive subspace nor an additional 31-coordinate saving on top of the 39-coordinate chart.
 
 At present no bound on the number of open subregions needed for this last step has been established. The cost of the available replay gives no justified extrapolation to a complete proof in one day.
+
+## A precise sufficient inequality for the open step
+
+There is a way to state the last step using only strict positivity, even though the target minimum has a continuous rotation orbit. For each of the 14 common matchings, in the full reduction, take any of the closed length branches from the [contraction construction](SOLVER.md). Branches can be merged whenever the merged bounds have a verified contraction rate below one. Use the single projection gauge from [the domain bound](README.md#a-bounded-39-dimensional-search), allowing the boundary of the meridian and modulus bounds. Restrict the retained rows to pair distances at least .5838. This is a compact set.
+
+Write $X$ for the 25 rows obtained by adjoining the **extended** fixed point of the branch to the retained tuple. It depends continuously on the 39 inputs because the iteration is uniformly contracting on the product of balls and has continuous coefficients here. To allow arbitrary outputs of the extension, define
+$$
+ l_{ij}=\max(.5838,|x_i-x_j|),\qquad
+ G_i=\sum_{j\ne i}\frac{x_j-(x_i\cdot x_j)x_i}{l_{ij}^3}.
+$$
+Use the closed subset where the extended tuple has aligned distance **at least .23** from the candidate reference under every relabelling and orthogonal transformation. This condition is closed by compactness of the orthogonal group. On this subset a sufficient goal is
+$$
+ \sum_i (|x_i|^2-1)^2
+ +\sum_{i<j}(.5838-|x_i-x_j|)_+^2
+ +\sum_i |G_i|^2
+ +\left(\sum_{i<j}l_{ij}^{-1}-243.812760299\right)_+^2>0. \tag{1}
+$$
+One can further restrict each branch to its chord inequalities, matching score at most .85, the appropriate [template constraints](../refined/FRAME.md) and any other closed necessary tests. At a different global minimizing orbit the local theorem forces distance greater than .2333, and one matching and length branch has the true unit tuple as its extended fixed point. Each term in (1) would vanish there. Thus proving (1) on the required domains would imply global optimality and uniqueness. This implication does not require the numerical value of the exact minimum.
+
+If this sufficient inequality holds on a nonempty closed branch it has a strictly positive margin by compactness. Near the artificial distance cutoff .23 one can instead stop directly using the larger local radius .2333. The residual estimate lets fixed point enclosures shrink with a retained box by increasing the iteration count and interval precision. There is still no proved lower bound on the margin in (1), and the example verifier does not enumerate these branches.

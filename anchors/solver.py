@@ -5,7 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from anchors.balls import A, dot, centers, L, C, LABELS, TARGET, require
+from anchors.balls import A, dot, centers, L, LABELS, TARGET, require
 from anchors.box import gauge, decode, enclose
 from center.omitbox import force, square, magnitude, minus
 

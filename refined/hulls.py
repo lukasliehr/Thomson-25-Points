@@ -85,16 +85,13 @@ def filter_hulls(data, reports):
                     r["fours"] == r["sevens"] == "0" and r["max_incidence"] == "1",
                     "triple of quadrilaterals",
                 )
-            if r["adjacent"] != "0":
-                require(
-                    r["map"] == "1911" and r["remove"] == "17-23 21-24", "adjacency"
-                )
+            require(r["adjacent"] == "0", "edge-sharing quadrilaterals")
         require(
-            counts[1] == 49 and counts[2] in (45, 46) and counts[3] == 11,
+            counts[1] == 49 and counts[2] == 45 and counts[3] == 11,
             "unsplit hulls",
         )
         print(
-            "At most one exceptional degree. Three quadrilaterals are vertex-disjoint."
+            "At most one exceptional degree. No shared edges. A triple is vertex-disjoint."
         )
     else:
         require(len(data) == 25 and counts == {1: 68, 2: 70, 3: 26}, "compact hulls")

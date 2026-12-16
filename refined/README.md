@@ -6,6 +6,8 @@ The [common frame](FRAME.md) uses 62 fixed edges and just seven binary diagonal 
 
 [Four-point reconstruction](../anchors/README.md) in this labelling uses [the same fourteen matchings](choices.txt) on all nineteen maps. The 19 integer witnesses in [match.xz](match.xz) take 137,612 bytes. This is a separate comparison on the final words. It gives the same .85 score threshold as the compact version.
 
+[The shared-chart comparison](LOCAL.md) checks recovery and stopping in the 14 charts at each of the four references, including the orientation change for one of the larger regions.
+
 ## Complete map exclusions
 
 Starting from the [25-map theorem](../remaining/README.md), run
@@ -32,14 +34,14 @@ The six compressed trees use 26,835,796 bytes. All leaf numerators over $2^{42}$
 
 Generate all possible sets of inserted diagonals independently from the new list as in [the unsplit hull argument](../rigorous/FLATS.md). Before additional prices there are 49, 48, 16 and 1 possible hulls with respectively one through four quadrilateral facets. [The flat ledger](flat.txt) uses the [same format and proof](QUADS.md) as the compact comparison, applied to this smaller list. Each exclusion must identify a representative with the exact marked pairs in the recomputed hull table. Only that unsplit word is removed. In particular these results never discard a simplicial realization of the same triangulation.
 
-The [remaining unsplit words](hulls.csv) and the [simplicial words](left.txt) give the following bounds.
+The nine conditional covers use 3,143 leaves and 13,920,892 compressed bytes. The weakest of these lower bounds exceeds 243.81286484. The [remaining unsplit words](hulls.csv) and the [simplicial words](left.txt) give **at most 124 possible hulls** in total.
 
 | Number of quadrilateral facets | 0 | 1 | 2 | 3 | More |
 |---|---:|---:|---:|---:|---:|
-| Possible hulls | 19 | 49 | 46 | 11 | 0 |
+| Possible hulls | 19 | 49 | 45 | 11 | 0 |
 
 * The hull has **at most one vertex of degree outside five and six**. That vertex, if present, has degree four or seven.
 * Three quadrilaterals must be **pairwise vertex-disjoint**, and every vertex then has degree five or six.
-* The only remaining representative with quadrilaterals sharing an edge is word 1911 with 17–23 and 21–24 removed.
+* No two quadrilateral facets share an edge. With exactly two quadrilaterals they may still share a vertex in the list.
 
 [hulls.py](hulls.py) checks these restrictions and compares the entire canonical list. All bounds apply also to degenerate Delaunay ties. The compact comparison on the earlier list can instead be replayed independently with the flag `--compact`. No equality to the candidate energy is concluded by these graph restrictions.

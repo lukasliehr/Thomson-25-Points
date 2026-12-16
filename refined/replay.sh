@@ -9,3 +9,4 @@ python -B refined/hulls.py --jobs "$((jobs<32 ? jobs : 32))"
 python -B refined/frame.py
 python -B refined/geometry.py
 python -B anchors/check.py --jobs "$((jobs<10 ? jobs : 10))" --refined
+python -B refined/local.py --jobs "$((jobs<4 ? jobs : 4))"

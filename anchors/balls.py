@@ -31,9 +31,9 @@ def link(length, diag):
     return (C / (L * length**4)) ** 2
 
 
-def chart(label, Hbound):
+def chart(label, Hbound, labels=None):
     P, T, R, *_ = centers.read(label)
-    ax = LABELS[label]
+    ax = LABELS[label] if labels is None else labels
     ids = range(25)
     anchor, missing = zip(*ax)
     g, H, _, _ = derivative(P, T, R, label)
@@ -64,10 +64,10 @@ def chart(label, Hbound):
     return r, h
 
 
-def bound(label, Hbound, delta):
+def bound(label, Hbound, delta, labels=None):
     require(0 < delta <= A(".016"), "radius")
-    ax = LABELS[label]
-    r, h = chart(label, Hbound)
+    ax = LABELS[label] if labels is None else labels
+    r, h = chart(label, Hbound, ax)
     score = sum(
         link(r[a, q] + (delta if p == q else -delta), p == q)
         for a, p in ax
