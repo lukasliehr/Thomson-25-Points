@@ -6,7 +6,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from anchors.solver import fixed_box
-from anchors.balls import A, C, L, centers, LABELS, TARGET
+from anchors.balls import A, C, L, centers, LABELS
+from arcglobal.nearest import radius
 from anchors.box import gauge, decode
 from anchors.box import magnitude, minus, square, dot, require, pairs
 
@@ -20,7 +21,7 @@ def check_box(keep, labels, R, F, ref=None, steps=48):
             w = magnitude(
                 [v for j, y in {**keep, **proposal}.items() for v in minus(y, P[j])]
             )
-            if w + error < A(TARGET[ref]) / 10000:
+            if w + error < radius(ref):
                 return "candidate orbit"
         e = A(0, error)
         X = dict(keep)

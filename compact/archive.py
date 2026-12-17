@@ -16,6 +16,8 @@ SKIP_FOLDERS = {
     "double",
     "single",
     "rank",
+    "lens",
+    "net",
 }
 CORE_XZ = {
     "consistency/batch01.xz",

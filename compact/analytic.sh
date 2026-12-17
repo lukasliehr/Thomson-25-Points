@@ -17,6 +17,7 @@ python -B globalplus/spread.py
 python -B stiffness/slice.py
 python -B anchors/check.py --jobs "$((jobs<8 ? jobs : 8))"
 python -B softplus/run.py --jobs "$((jobs<4 ? jobs : 4))"
+python -B arcglobal/run.py --jobs "$((jobs<4 ? jobs : 4))"
 python -B anchors/box.py
 python -B anchors/balls.py
 python -B anchors/solver.py

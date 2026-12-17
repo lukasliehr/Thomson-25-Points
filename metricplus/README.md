@@ -12,7 +12,7 @@ python -B metricplus/centroid.py
 python -B metricplus/inertia.py
 ~~~
 
-Both commands together took under .2 s on Worldstream. The inertia bound is independent of the 4,048-leaf energy floor from [rigorous](../rigorous/README.md). That separate computation is needed to claim its lower bound on $E_{25}$.
+Both commands together took under .2 s on Worldstream. The inertia bound is independent of the 4,090-leaf energy floor from [rigorous](../rigorous/README.md). That separate computation is needed to claim its lower bound on $E_{25}$.
 
 ## Compact graph replay
 

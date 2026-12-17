@@ -8,9 +8,11 @@ using namespace cert;
 constexpr int knots=12;
 constexpr int count=5+2*knots;
 constexpr int scale=26;
-struct Input{
-    int32_t y[13][25][16],lambda[25],edge[69][count];
+template<int Width> struct InputData{
+    static_assert(Width>=1&&Width<=25);
+    int32_t y[13][25][Width],lambda[25],edge[69][count];
 };
+using Input=InputData<16>;
 inline I read(int32_t v){
     check(std::abs(Z(v)) <= 2*(Z(1)<<scale));
     return point(Z(v)*(Z(1)<<(B-scale)));
@@ -129,16 +131,16 @@ struct Verifier {
         visit(visit,{1,1,1});
         return guard(best+eps);
     }
-    Z bound(const Graph &g,const Input &w,const Range B[300],Z eps,const bool *coplanar=nullptr){
+    template<int Width> Z bound(const Graph &g,const InputData<Width> &w,const Range B[300],Z eps,const bool *coplanar=nullptr){
         I total;Poly p[300];I C[25];
         for(int j=0;j<25;j++){
             C[j]=read(w.lambda[j]);total=total+twopi()*C[j];
-            for(int l=0;l<13;l++)for(int r=0;r<16;r++)total=total-sq(read(w.y[l][j][r]))/2;
+            for(int l=0;l<13;l++)for(int r=0;r<Width;r++)total=total-sq(read(w.y[l][j][r]))/2;
         }
         for(int e=0;e<300;e++){
             auto [i,j,d]=e<69?g.edge[e]:g.other[e-69];
             for(int l=0;l<13;l++){
-                Wide t=0;for(int r=0;r<16;r++)t+=Wide(w.y[l][i][r])*w.y[l][j][r];
+                Wide t=0;for(int r=0;r<Width;r++)t+=Wide(w.y[l][i][r])*w.y[l][j][r];
                 constexpr int denom=1<<(2*scale-cert::B);
                 p[e].h[l]=I(div_lo(t,denom),-div_lo(-t,denom));
             }

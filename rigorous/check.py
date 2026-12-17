@@ -22,7 +22,7 @@ from enclosure.check import (
 
 from rigorous.inertia import verify as check_inertia
 
-FLOOR = 2437900000
+FLOOR = 2437920000
 
 
 def source():
@@ -75,7 +75,7 @@ def check(args):
         print("Only coverage and record structure checked. No energy conclusion.")
         return
     low = min(Fraction(n, 1 << k) for m, n, k in actual.values())
-    require(low > Fraction(24379001030647, 10**11), "insufficient lower bound")
+    require(low > Fraction(24379200068306, 10**11), "insufficient lower bound")
     print("Global lower bound from the remaining maps", low)
     print("Frobenius norm of the inertia error < .425")
     print("Global optimality remains open.")

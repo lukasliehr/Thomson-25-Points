@@ -4,12 +4,20 @@ For each surviving map, use the [ordered matchings](README.md) of four disjoint 
 
 The remaining task is to cover this domain by regions which each prove impossibility or imply the candidate orbit. Equivalently, one can work with a covering in correlated lengths, using the [common template](../refined/FRAME.md) to align possible triangulations. The available certificates do **not** give that covering. The size of a 39-dimensional grid at a small fixed scale grows as the inverse step size to the 39th power.
 
+## The reduced global exclusion
+
+After the [19-map and analytic proofs](../refined/README.md) the [weighted projection comparison](../lens/UNION.md) gives an explicit remaining domain. Of 7,333 regions, 4,537 survive. Each region is a closed box in edge lengths and can contain a continuum of realizations. A point on a split belongs to both children. Any different minimizer must satisfy $1<\rho<7.885$, and on IDs 59 and 60 it satisfies $\rho<5.898$.
+
+For a finite sufficient problem, work through the exported regions. For each one use the [selected oriented construction](../lens/UNION.md#applying-the-39-length-filter) for each of the eight possible matchings. The resulting 36,296 intersections use 24,624 distinct input boxes. Transform the exported cuts from the word to the common frame using [the permutation](../refined/frame.txt). Intersect cuts on measured edges immediately and apply the remaining ones after reconstructing the other lengths. Use the eight matchings with score at most .976 for this formulation. The earlier fourteen matchings with score .85 give a separate option in the original coordinates.
+
+In a putative counterexample every reference assignment in the exported row must violate its local cutoff. At the same time the indicated weighted sum of errors, with the [nonnegative harmonic squares](../lens/UNION.md#an-inequality-retained-on-each-open-region), must be below its certified upper bound. The [chord conditions](../lens/CORRIDOR.md#an-entry-test-with-no-parameter-search) impose additional strict inequalities. Proving infeasibility on these regions suffices. It is unnecessary to find the precise value of the candidate energy or to separate points infinitesimally close to the candidate orbit.
+
 ## A verifier for one box
 
 [prune.py](prune.py) combines the trial-independent [contraction](SOLVER.md) with one-sided tests. Its hypotheses include one specified matching, upper bounds on its four short lengths, lower bounds on the twelve cross lengths and a certified interval for each retained unit vector. The function can return an exclusion, the candidate orbit, or an open box. To use a conclusion on a union of length branches, every branch still allowed must be covered.
 
 1. If the contraction rate passes, compute the joint error from the last interval residual. This step encloses every compatible completion even if the extended equation has a nonphysical fixed point.
-2. A full reference distance bound gives orbit classification by the [local theorem](../softplus/README.md). For matching part of a reference, use the [partial alignment comparison](../completion/README.md).
+2. A full reference distance bound gives orbit classification by the [local theorem](../arcglobal/README.md). For matching part of a reference, use the [partial alignment comparison](../completion/README.md).
 3. Around the proposed missing rows take coordinate intervals of the joint error radius. Enforce unit norm and intersect the squared chords with $[.5838^2,4]$. Test the short and cross conditions, the score, [centroid](../metricplus/CENTROID.md), energy upper bound and the 25 tangent gradients. A contradiction at any one test excludes the box. Broad or indeterminate bounds leave it open.
 4. An independent [trial inequality](README.md#interpolating-two-endpoint-estimates) can remove the additional chord restrictions from a successful estimate. This often avoids the formal mesh described in the solver proof.
 
@@ -24,7 +32,7 @@ The tests start at zero on four closed boxes of half-width .0001 in all 39 coord
 
 ## Most useful missing step
 
-The first target is a **uniform bound on deformation away from the reference configurations** on the remaining maps. One way to test such a bound is to price a violation of one of the [linear measurements](../softplus/ENTRY.md) with the labelled harmonic and angle comparison. A region meeting the local theorem can be closed without separating the very close energies of the candidate and the 9050 saddle by interval minimization. A second target is to force just the relevant 17 retained rows close, using their 136 mutual dot products and the partial-matching check. The seven independent diagonal choices give a common set of distance tests to share between branches. One can try these inequalities before splitting a length, and use the explicit inverse after a branch has located the retained rows.
+A sufficient target is to drive the [normalized error](../lens/UNION.md) down to one or exclude the region. The [degree-one argument](../lens/GRAM.md) uses part of the harmonic square left over in the energy inequality. The higher degrees remain available, with their full positive semidefinite constraints. A region meeting the local theorem can be closed without separating the very close energies of the candidate and the 9050 saddle by interval minimization. A second target is to force just the relevant 17 retained rows close, using their 136 mutual dot products and the partial-matching check. The seven independent diagonal choices give a common set of distance tests to share between branches. One can try these inequalities before splitting a length, and use the explicit inverse after a branch has located the retained rows.
 
 Local elimination down to [16 parameters](../stiffness/SLICE.md) is available on small slices anywhere in the competitive region. The radius .00005 in that theorem is a serious limitation for a global cover. The theorem supplies neither a global choice of positive subspace nor an additional 31-coordinate saving on top of the 39-coordinate chart.
 
@@ -39,13 +47,13 @@ $$
  l_{ij}=\max(.5838,|x_i-x_j|),\qquad
  G_i=\sum_{j\ne i}\frac{x_j-(x_i\cdot x_j)x_i}{l_{ij}^3}.
 $$
-Use the closed subset where the extended tuple has aligned distance **at least .23** from the candidate reference under every relabelling and orthogonal transformation. This condition is closed by compactness of the orthogonal group. On this subset a sufficient goal is
+Use the closed subset where the extended tuple has aligned distance **at least .34** from the candidate reference under every relabelling and orthogonal transformation. This condition is closed by compactness of the orthogonal group. On this subset a sufficient goal is
 $$
  \sum_i (|x_i|^2-1)^2
  +\sum_{i<j}(.5838-|x_i-x_j|)_+^2
  +\sum_i |G_i|^2
  +\left(\sum_{i<j}l_{ij}^{-1}-243.812760299\right)_+^2>0. \tag{1}
 $$
-One can further restrict each branch to its chord inequalities, matching score at most .85, the appropriate [template constraints](../refined/FRAME.md) and any other closed necessary tests. At a different global minimizing orbit the local theorem forces distance greater than .2333, and one matching and length branch has the true unit tuple as its extended fixed point. Each term in (1) would vanish there. Thus proving (1) on the required domains would imply global optimality and uniqueness. This implication does not require the numerical value of the exact minimum.
+One can further restrict each branch to its chord inequalities, matching score at most .85, the appropriate [template constraints](../refined/FRAME.md) and any other closed necessary tests. At a different global minimizing orbit the local theorem forces distance greater than .3444, and one matching and length branch has the true unit tuple as its extended fixed point. Each term in (1) would vanish there. Thus proving (1) on the required domains would imply global optimality and uniqueness. This implication does not require the numerical value of the exact minimum.
 
-If this sufficient inequality holds on a nonempty closed branch it has a strictly positive margin by compactness. Near the artificial distance cutoff .23 one can instead stop directly using the larger local radius .2333. The residual estimate lets fixed point enclosures shrink with a retained box by increasing the iteration count and interval precision. There is still no proved lower bound on the margin in (1), and the example verifier does not enumerate these branches.
+If this sufficient inequality holds on a nonempty closed branch it has a strictly positive margin by compactness. Near the artificial distance cutoff .34 the [enlarged local radius .3444](../arcglobal/README.md) applies. The residual estimate lets fixed point enclosures shrink with a retained box by increasing the iteration count and interval precision. There is still no proved lower bound on the margin in (1), and the example verifier does not enumerate these branches.

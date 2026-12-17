@@ -8,9 +8,11 @@ The [common frame](FRAME.md) uses 62 fixed edges and just seven binary diagonal 
 
 [The shared-chart comparison](LOCAL.md) checks recovery and stopping in the 14 charts at each of the four references, including the orientation change for one of the larger regions.
 
+The [eight-choice variant](../net/README.md) uses a score threshold of .976 and an oriented reconstruction from 39 actual edge lengths. It is an alternative to the fourteen choices at .85. The [global distance comparisons](../lens/README.md) apply to all 19 maps and permit export of the remaining 4,537 regions. The driver below includes both additions. They use the [enlarged local proof](../arcglobal/README.md).
+
 ## Complete map exclusions
 
-Starting from the [25-map theorem](../remaining/README.md), run
+Starting from the [25-map theorem](../remaining/README.md) and the [analytic stages](../compact/analytic.sh), run
 
 ~~~sh
 bash refined/replay.sh 12

@@ -41,7 +41,7 @@ def decode(frame, t, z):
     return keep
 
 
-def enclose(Y, labels, proposal):
+def enclose(Y, labels, proposal, *, score_limit=".85"):
     """Use unit proposals for all omitted rows, with all rows in common axes."""
     a, p = zip(*labels)
     require(len(a) == 4 and len(set(a + p)) == 8 and set(a) <= set(Y), "matching")
@@ -62,7 +62,7 @@ def enclose(Y, labels, proposal):
     if any(v is None for v in rows):
         return None
     err = magnitude([x for v in rows for x in v])
-    d = (err / (margin(A(".85")) * margin(score)).sqrt()).upper()
+    d = (err / (margin(A(score_limit)) * margin(score)).sqrt()).upper()
     return d, {
         (i, j): chords[i, j] + A(0, (A(int(i in p) + int(j in p)).sqrt() * d).upper())
         for i, j in pairs
