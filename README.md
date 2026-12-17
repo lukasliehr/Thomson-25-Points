@@ -2,6 +2,10 @@
 
 **Partial computer-assisted proof.** Every triangulation of a minimizing hull belongs, up to relabelling, to a [list of 19 words](refined/left.txt). The [remaining comparison](lens/UNION.md) has 4,537 open regions, each with a [39-length formulation](net/README.md). **Global optimality and uniqueness of the candidate remain open.**
 
+**[Start here for the research handoff](HANDOFF.md)** · [Open regions](lens/open.jsonl.xz) · [Proof and replay guide](#replay-the-computation) · [Verification records](evidence/README.md)
+
+From a fresh full checkout with the dependencies installed, run `bash handoff.sh` to check the file manifest, the stored reductions and one numerical leaf. The [single-leaf tool](lens/leaf.py) also supports checking a selected open region or trying a new first-harmonic certificate.
+
 For the sum over unordered pairs the current rigorous interval is
 $$
  243.79200068306 < E_{25} < 243.812760299 .

@@ -60,6 +60,8 @@ For each remaining region the export contains the map ID, the binary leaf key, t
 
 After decompression each matrix file has a preorder header with the map ID and the 14 assignment lines before its tree. Each leaf holds 9,842 integers, comprising $b$, a tolerance in millionths, 14 nonnegative weights and the 9,826 [spline entries](README.md). The same difference and byte-plane encoding as in the two smaller covers is used.
 
+The [single-leaf driver](leaf.py) recompiles the integer verifier for a named path, compares its numerator to the ledger and checks its classification against the export. [Example commands](../HANDOFF.md#resume-with-one-region) cover both a surviving leaf and a first-harmonic exclusion.
+
 ## Applying the 39-length filter
 
 The export also gives a list of eight zero-based plan indices at each region, one per [ordered anchor matching](../net/README.md) in file order. If more than one plan realizes the same matching on a map, [filter.py](filter.py) chooses one minimizing the product of its 39 measured interval lengths after applying the leaf cuts. The initial interval for this comparison is $[580,1175]$ in thousandths. Any compatible construction works because it recovers the 21 retained rows with the same four omitted labels. Ties use the smaller plan index.

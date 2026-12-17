@@ -97,3 +97,15 @@ The [closest-chart proof](arcglobal/README.md) passed with four workers, includi
 For the [projection comparisons](lens/README.md), the 142-region test took 1 min 46.702 s with eight workers. The 1,779-region cover was checked in three groups. The [normalized comparison](lens/UNION.md) was assembled from integer runs. The 761 leaves on 16 maps are byte-identical verifier inputs from an earlier 810-leaf run that included two more maps. For maps 73, 59 and 60, the hashes of all 6,572 reconstructed verifier inputs were matched to the numerical comparisons as the final compressed files were checked. The [published checker](lens/union.py) recomputes all 7,333 numerators and checks them against the included binary ledger. An additional replay of 51 selected leaves from these three groups and one leaf per map from each of the other two covers agreed with the original results. The 253 [first-harmonic comparisons](lens/GRAM.md) were additionally run together with a fresh replay of all 253 associated integer bounds in 1 min 54.610 s with 12 workers.
 
 These timings concern particular computations on a shared machine. The new proofs were checked in stages. There was no new full regeneration of the census or single timed run of the entire project. No time bound is known for settling the outstanding regions.
+
+## Clean GitHub snapshot replay
+
+On 17 December 2026 a fresh download of [the proof snapshot](https://github.com/lukasliehr/Thomson-25-Points/commit/d9297c487d53f0e8e5537fca17c7fa939ab90732) passed its 701 file digests. The complete [projection calculation](lens/UNION.md) was then replayed from these source files on Worldstream with 40 workers using the following command and an empty output path.
+
+~~~bash
+python -Bu lens/union.py --jobs 40 --frontier ../baseline.jsonl
+~~~
+
+[The transcript](evidence/current/projection.log.xz) records 7 min 10.465 s elapsed, 244 min 37.145 s user CPU and 30.493 s system CPU. All 7,333 integer numerators matched. After the first-harmonic comparisons 2,796 regions were closed and 4,537 were open. The 36,296 region and matching combinations used 24,624 distinct reconstruction boxes. The regenerated JSON Lines file matched the decompressed [published file](lens/open.jsonl.xz) byte for byte. Its uncompressed SHA-256 digest is **084211a744aa50755f4594a33484b9c3c84f1450ad24c834f5137003fb0b436f**.
+
+This time covers the projection stage including the first-harmonic tests. The earlier graph generation, independent energy floor, proof of the local implications and remaining continuous search are outside this timing.

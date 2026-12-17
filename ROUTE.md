@@ -1,6 +1,6 @@
 # A route to a small computer-assisted proof for 25 charges
 
-> **Earlier checkpoint.** The [current 69-map theorem](RESULTS.md) supersedes the counts, timings and open tests in this report. The mathematical arguments leading to the 1,038-map checkpoint remain in use.
+> **Earlier checkpoint.** For the latest counts, bounds and open cases, see the [research handoff](HANDOFF.md). The [69-map theorem](RESULTS.md) is an intermediate stage. The mathematical arguments leading to the 1,038-map checkpoint remain in use.
 
 ## Where this route now stands
 

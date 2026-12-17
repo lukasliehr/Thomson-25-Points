@@ -1,6 +1,6 @@
 # What the local calculation proves
 
-> **Earlier checkpoint.** The [current 69-map theorem](RESULTS.md) supersedes the counts, timings and open tests in this report. The mathematical arguments leading to the 1,038-map checkpoint remain in use.
+> **Earlier checkpoint.** For the latest counts, bounds and open cases, see the [research handoff](HANDOFF.md). The [69-map theorem](RESULTS.md) is an intermediate stage. The mathematical arguments leading to the 1,038-map checkpoint remain in use.
 
 For 25 points on the unit sphere, denote by $E$ the sum of the 300 reciprocal chords. Existence of a minimizer follows by compactness, with energy tending to infinity at collision. No symmetry of a minimizer is assumed. The [local certificate](local/README.md) supplies a feasible upper bound $U=243.812760299$ and a strict local minimum of energy
 $$243.81276029876573686843843553107353839662\ldots .$$
