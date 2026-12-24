@@ -19,6 +19,7 @@ SKIP_FOLDERS = {
     "lens",
     "net",
     "closing",
+    "wide",
 }
 CORE_XZ = {
     "consistency/batch01.xz",

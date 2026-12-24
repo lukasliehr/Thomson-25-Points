@@ -6,7 +6,7 @@ The remaining task is to cover this domain by regions which each prove impossibi
 
 ## The reduced global exclusion
 
-After the [19-map and analytic proofs](../refined/README.md) the [weighted projection comparison](../lens/UNION.md) gives an explicit remaining domain. Of 7,333 regions, 4,537 survive. The [exclusion of three maps](../closing/README.md) removes another 315. Each region is a closed box in edge lengths and can contain a continuum of realizations. A point on a split belongs to both children. Any different minimizer must satisfy $1<\rho<7.885$, and on IDs 59 and 60 it satisfies $\rho<5.898$.
+After the [19-map and analytic proofs](../refined/README.md) the [weighted projection comparison](../lens/UNION.md) gives an explicit remaining domain. Of 7,333 regions, 4,537 survive. The [exclusion of six maps](../closing/README.md) removes another 2,575. Each region is a closed box in edge lengths and can contain a continuum of realizations. A point on a split belongs to both children. Any different minimizer must satisfy $1<\rho<7.885$, and on IDs 59 and 60 it satisfies $\rho<5.898$.
 
 For a finite sufficient problem, work through the exported regions. For each one use the [selected oriented construction](../lens/UNION.md#applying-the-39-length-filter) for each of the eight possible matchings. The resulting 36,296 intersections use 24,624 distinct input boxes. Transform the exported cuts from the word to the common frame using [the permutation](../refined/frame.txt). Intersect cuts on measured edges immediately and apply the remaining ones after reconstructing the other lengths. Use the eight matchings with score at most .976 for this formulation. The earlier fourteen matchings with score .85 give a separate option in the original coordinates.
 

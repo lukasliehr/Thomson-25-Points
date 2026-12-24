@@ -3,6 +3,8 @@
 Every region has to satisfy E > U or have normalized squared projection error at most one for some reference, which gives the
 candidate orbit by the local theorem. The search starts from the whole domain of a map. All state is in the work directory, so
 a stopped run can be started again. A finished map is written there as localID.xz only after lens/price.cpp accepts every region.
+
+With --wide the balls have the larger radii of wide/, which are not completely proved yet. Covers found in this way belong there.
 """
 
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -30,6 +32,7 @@ WIDTH = 9842  # integers of a region: weight, tolerance, 14 ball weights and 982
 SCALE = 2**26
 GOAL = 0.00035  # score of a closed region. The integer verifier loses about 47.5 times its tolerance.
 CHUNK = 100  # processor seconds of one call of the walker
+REPAIR = 0.0015  # goal for regions that the integer verifier rejected
 
 
 def published(i):
@@ -72,8 +75,8 @@ class Map:
         self.references, self.leaves = published(i)
         self.file = self.dir / "references.txt"
 
-    def walk(self, name, directory, seconds, **settings):
-        command = [self.exe, directory, GOAL, seconds, self.word, name, self.file]
+    def walk(self, name, directory, seconds, goal=GOAL, **settings):
+        command = [self.exe, directory, goal, seconds, self.word, name, self.file]
         env = {**os.environ, **settings}
         return subprocess.run(list(map(str, command)), capture_output=True, text=True, env=env).stdout
 
@@ -153,30 +156,53 @@ class Map:
         return lzma.compress("\n".join(lines).encode() + b"\n\n" + encode(rows), preset=6)
 
     def finish(self, jobs):
-        """Write the certificate and let the integer verifier decide. Returns a message."""
+        """Write the certificate and let the integer verifier decide. Rejected regions are fitted again with a higher goal, which can
+        split them. Returns a message."""
         out = self.dir.parent / f"local{self.i}.xz"
         proposal = out.with_name(f"proposal{self.i}.xz")
-        proposal.write_bytes(self.pack())
-        cases, limits = union.load(proposal, {self.i})
+        slack = 600 * Q("5.1e-10")
+        known = {}  # results by name and node file, so that a repair does not repeat the other regions
         with TemporaryDirectory() as d:
             exe = Path(d) / "price"
             source = ROOT / "lens/price.cpp"
             subprocess.run(["g++", "-std=c++20", "-O3", "-march=native", str(source), "-o", str(exe)], check=True)
-            with contextlib.redirect_stdout(io.StringIO()):
-                result = union.replay(cases, exe, jobs)
-        slack = 600 * Q("5.1e-10")
-        bad = [k for k, (_, m) in result.items() if (union.U - Q(m, 2**42)) * Q(10**5, cases[k][1]) + slack > limits[k]]
-        if bad or result.keys() != cases.keys():
-            return f"map {self.i}: {len(bad)} of {len(cases)} regions rejected, for example {bad[:4]}"
-        proposal.rename(out)
-        return f"map {self.i}: all {len(cases)} regions verified, {out.stat().st_size} bytes"
+            for _ in range(4):
+                proposal.write_bytes(self.pack())
+                cases, limits = union.load(proposal, {self.i})
+                state = {k: (k, (self.dir / f"{k}.node").read_text()) for k in cases}
+                new = {k: v for k, v in cases.items() if state[k] not in known}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    result = union.replay(new, exe, jobs)
+                known.update({state[k]: m for k, (_, m) in result.items()})
+                excess = {k: (union.U - Q(known[state[k]], 2**42)) * Q(10**5, cases[k][1]) + slack - limits[k] for k in cases}
+                bad = [k for k in cases if excess[k] > 0]
+                if not bad:
+                    proposal.rename(out)
+                    return f"map {self.i}: all {len(cases)} regions verified, {out.stat().st_size} bytes"
+                print(f"map {self.i}: {len(bad)} of {len(cases)} regions rejected, fitting them again", flush=True)
+                for k in bad:
+                    (self.dir / f"{k}.node").unlink()
+                with ThreadPoolExecutor(jobs) as pool:
+                    while todo := self.progress()[0]:
+                        logs = list(pool.map(lambda k: self.walk(k, self.dir, 600, REPAIR), todo))
+                        if any("stuck" in text or "end" not in text for text in logs):
+                            return f"map {self.i}: no progress on {todo[:4]}"
+        return f"map {self.i}: {len(bad)} regions still rejected, for example {bad[:4]}"
+
+
+def set_limits(wide):
+    """Cutoffs of the balls. A work directory keeps those of its first start in references.txt."""
+    if wide:
+        from wide.entry import enlarge
+
+        enlarge(union)
 
 
 def build(work):
     exe = work / "walk"
     if not exe.exists():
-        flags = ["-std=c++20", "-Ofast", "-march=native", "-mprefer-vector-width=512", "-pthread"]
-        subprocess.run(["g++", *flags, str(HERE / "walk.cpp"), "-o", str(exe)], check=True)
+        flags = ["-std=c++20", "-O3", "-march=native", "-mprefer-vector-width=512", "-ffast-math", "-fopenmp-simd"]
+        subprocess.run(["g++", *flags, str(HERE / "walk.cpp"), "-o", str(exe), "-lmvec", "-pthread"], check=True)
     return exe
 
 
@@ -186,7 +212,9 @@ def main():
     p.add_argument("maps", type=int, nargs="+")
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--hours", type=float, default=24)
+    p.add_argument("--wide", action="store_true", help="use the larger balls of wide/entry.py")
     a = p.parse_args()
+    set_limits(a.wide)
     a.work.mkdir(parents=True, exist_ok=True)
     work = a.work.resolve()
     exe = build(work)

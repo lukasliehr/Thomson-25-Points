@@ -43,8 +43,8 @@ def inputs():
     return found
 
 
-def files(kind, first):
-    found = {int(p.name[len(kind) : -3]): p for p in HERE.glob(f"{kind}*.xz")}
+def files(kind, first, folder=HERE):
+    found = {int(p.name[len(kind) : -3]): p for p in folder.glob(f"{kind}*.xz")}
     require(found.keys() <= first.keys(), "map")
     require(all(p.name == f"{kind}{i}.xz" for i, p in found.items()), "file name")
     return found
@@ -68,14 +68,14 @@ def exclusions(first, chosen, jobs):
     return rows
 
 
-def localisations(first, chosen, jobs):
+def localisations(first, chosen, jobs, folder=HERE):
     """As above for the covers with reference balls. The last entry is the largest normalized squared projection bound,
     rounded up. A bound at most one enters the local theorem. A negative one contradicts E <= U."""
     from lens import union
 
     require(union.U == Q(CUTOFF, 10**7), "energy cutoff")
     rows = {}
-    for i, path in sorted(files("local", first).items()):
+    for i, path in sorted(files("local", first, folder).items()):
         cases, limits = union.load(path, {i})
         rows[i] = None
         if i in chosen:

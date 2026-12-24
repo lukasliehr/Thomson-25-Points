@@ -3,14 +3,11 @@
 59 bcdefg,aghic,abijkd,acklme,admnf,aenog,afophb,bgpqri,bhrjc,cirstk,cjtld,dktuvm,dlvne,emvwof,fnwxpg,goxqh,hpxysr,hqsji,jrqyut,jsulk,ltsyv,luywnm,nvyxo,owyqp,qxwvus
 60 bcdefg,aghic,abijkd,acklme,admnf,aenog,afophb,bgpqri,bhrjc,cirsk,cjsld,dkstum,dlune,emuvof,fnvwpg,gowqh,hpwxr,hqxsji,jrxtlk,lsxyu,ltyvnm,nuywo,ovyxqp,qwytsr,txwvu
 66 bcdefg,aghic,abijkd,ackle,adlmnf,aenog,afophb,bgpqi,bhqrjc,cirsk,cjstld,dktme,eltuvwn,emwof,fnwxpg,goxqh,hpxyri,iqyusj,jrutk,ksuml,mtsryv,muyxw,mvxon,owvyqp,qxvur
-70 bcdefg,aghic,abijkd,ackle,adlmnf,aenog,afophb,bgpqi,bhqrjc,cirsk,cjstld,dktme,eltuvwn,emwof,fnwxpg,goxqh,hpxyri,iqysj,jryutk,ksuml,mtsyv,muyxw,mvxon,owvyqp,qxvusr
-73 bcdefg,aghijc,abjkd,acklme,admnf,aenopg,afphb,bgpqri,bhrsj,bistkc,cjtld,dktum,dluvne,emvwof,fnwqp,foqhg,hpowxr,hqxysi,irytj,jsyulk,ltyxvm,muxwn,nvxqo,qwvuyr,rxuts
 1320 bcdef,afghic,abijkd,acklme,admnf,aenogb,bfopqh,bgqri,bhrjc,cirstk,cjtld,dktuvm,dlvwne,emwof,fnwpg,gowxyq,gpyrh,hqysji,jryxut,jsulk,ltsxv,luxwm,mvxpon,pwvusy,pxsrq
 1911 bcdefg,aghijc,abjkd,ackle,adlmnf,aenog,afohb,bgopqi,bhqrj,birskc,cjstld,dktume,eluvn,emvwof,fnwphg,howxq,hpxri,iqxysj,jrytk,ksyul,ltyvm,muyxwn,nvxpo,pwvyrq,rxvuts
 1912 bcdefg,aghijc,abjkd,ackle,adlmnf,aenog,afohb,bgopqi,bhqrj,birskc,cjstld,dktume,eluvn,emvwof,fnwphg,howxq,hpxri,iqxysj,jrytk,ksyul,ltyxvm,muxwn,nvxpo,pwvuyrq,rxuts
 1921 bcdef,afghic,abijd,acjkle,adlmnf,aengb,bfnoph,bgpqi,bhqrjc,cirskd,djstul,dkume,eluvwn,emwogf,gnwxp,goxqh,hpxyri,iqysj,jrytk,ksyvu,ktvml,mutyxw,mvxon,owvyqp,qxvtsr
 2028 bcdefg,aghic,abijkd,ackle,adlmnf,aenog,afophb,bgpqri,bhrsjc,cistk,cjtld,dktume,eluvn,emvwof,fnwpg,gowqh,hpwxr,hqxysi,irytj,jsyulk,ltyxvm,muxwn,nvxqpo,qwvuyr,rxuts
 2450 bcdefg,aghic,abijd,acjkle,adlmf,aemng,afnohb,bgopqi,bhqrjc,cirskd,djstl,dktume,elunf,fmuvog,gnvph,hovwxq,hpxri,iqxysj,jrytk,ksywul,ltwvnm,nuwpo,pvutyx,pwyrq,rxwts
-2462 bcdefg,aghijc,abjkd,acklme,admnf,aenog,afophb,bgpqi,bhqrsj,biskc,cjstld,dktum,dluvne,emvof,fnvwpg,gowqh,hpwxri,iqxys,irytkj,ksyul,ltyvm,muyxwon,ovxqp,qwvyr,rxvuts
 2464 bcdefg,aghijc,abjkd,acklme,admnf,aenog,afophb,bgpqi,bhqrsj,biskc,cjstld,dktum,dluvne,emvof,fnvwpg,gowqh,hpwxri,iqxys,irytkj,ksyul,ltyxvm,muxwon,ovxqp,qwvuyr,rxuts
 13002487 bcdef,afghc,abhijd,acjkle,adlmf,aemngb,bfnoph,bgpqic,chqrsj,ciskd,djstl,dktume,eluvnf,fmvog,gnvwxp,goxqh,hpxyri,iqys,irytkj,ksywul,ltwvm,muwon,ovutyx,owyqp,qxwtsr

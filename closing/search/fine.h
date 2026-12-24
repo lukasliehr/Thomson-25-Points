@@ -1,21 +1,36 @@
 #pragma once
 // Discovery only. Optimiser for the spline bound of consistency/README.md with weights on the reference balls of lens/UNION.md.
 //
-// A face function is a sum of functions of one side and of side functions times signed angles. These are tabulated once per
-// step on a side grid of width .0025 and interpolated, so sample points need not lie on the grid. A score is the bound minus U,
-// computed from maxima that are refined off the grid. It agrees with the integer verifier up to the tolerance of the latter.
+// The objective is a sum of maxima, one over triangles for every face and one over distances for every nonedge. A fit works with
+// smoothed maxima over sample points: the local maxima found by rescore() on each face, and fixed points and two windows on each
+// nonedge. Factors of the harmonic matrices keep only as many columns as fitted solutions need.
+//
+// The code needs AVX-512 and the vector functions of glibc (-lmvec). A slower portable version is in commit 03501cc.
+#if !defined(__AVX512F__) || !defined(__AVX512DQ__) || !defined(__AVX512VL__)
+#error "AVX-512 is required"
+#endif
 #define WIDE  // thirteen harmonics
 #include "../../cells/graph.h"
 #include <cstring>
 #include <fstream>
+#include <immintrin.h>
 #include <memory>
+#include <random>
 
-constexpr int R = 24;                                // columns of a harmonic factor
-constexpr int K = 12, MC = 5 + K, NC = MC + K;       // spline knots, first shift coefficient, coefficients of an edge
-constexpr int NB = 14;                               // listed references of a map
-// Unknowns: factors, vertex multipliers, a common shift of the latter, edge coefficients, ball weights
-constexpr int DY = N * R * L, DL = DY + N, DM = DL + 1, DB = DM + NC * E, D = DB + NB;
-using Vec = array<double, D>;
+constexpr int R = 24;                           // columns of a stored harmonic factor
+constexpr int K = 12, NP = 3 + K, NC = NP + 2 + K;  // knots; prices of an angle and all coefficients of an edge
+constexpr int NB = 14;                          // listed references of a map
+constexpr int RANK[L] = {20, 11, 8, 9, 9, 6, 3, 3, 3, 2, 2, 2, 2};  // columns in use
+constexpr int first_column(int l) { return l ? first_column(l - 1) + RANK[l - 1] : 0; }
+constexpr int RS = first_column(L - 1) + RANK[L - 1];
+// Unknowns: factors by columns, vertex multipliers, a common shift of the latter, edge coefficients, ball weights
+constexpr int DY = N * RS, DL = DY + N, DM = DL + 1, DB = DM + NC * E, D = DB + NB, DP = (D + 15) / 16 * 16;
+
+using F8 = __m512d;
+using F16 = __m512;
+using I16 = __m512i;
+inline F16 all(float x) { return _mm512_set1_ps(x); }
+inline F8 wide(const float* p) { return _mm512_cvtps_pd(_mm256_loadu_ps(p)); }
 
 struct Params {
     double t[L][N][R], lam[N], m[E][NC], beta[NB];
@@ -26,9 +41,35 @@ struct Interval {
 struct Reference {
     double free, h[E + NE];  // 22 - tau and the entries of the projector, edges before nonedges
 };
+struct alignas(64) Vec {
+    double v[DP] = {};
+    double& operator[](int i) { return v[i]; }
+    double operator[](int i) const { return v[i]; }
+};
+struct alignas(64) Low {
+    float v[DP] = {};
+};
+
+// exp(x) for x <= 0
+inline F16 exponential(F16 x) {
+    x = _mm512_max_ps(x, all(-87));
+    F16 k = _mm512_roundscale_ps(x * all(1.44269504f), 0), r = _mm512_fnmadd_ps(k, all(.693145752f), x), p = all(1 / 720.f);
+    r = _mm512_fnmadd_ps(k, all(1.42860677e-6f), r);
+    for (float c : {1 / 120.f, 1 / 24.f, 1 / 6.f, .5f, 1.f, 1.f}) p = _mm512_fmadd_ps(p, r, all(c));
+    return _mm512_scalef_ps(p, k);
+}
+inline F16 arcsine(F16 x) {
+    F16 a = _mm512_min_ps(_mm512_abs_ps(x), all(1)), p = all(4.2163199048e-2f);
+    __mmask16 big = _mm512_cmp_ps_mask(a, all(.5f), _CMP_GT_OQ);
+    F16 z = _mm512_mask_mul_ps(a * a, big, all(.5f), all(1) - a), s = _mm512_mask_sqrt_ps(a, big, z);
+    for (float c : {2.4181311049e-2f, 4.5470025998e-2f, 7.4953002686e-2f, 1.6666752422e-1f}) p = _mm512_fmadd_ps(p, z, all(c));
+    p = _mm512_fmadd_ps(p * z, s, s);
+    p = _mm512_mask_sub_ps(p, big, all(1.57079632679f), p + p);
+    return _mm512_or_ps(p, _mm512_and_ps(x, all(-0.f)));
+}
 
 // P_1, ..., P_L at 1 - d^2/2, then -1/d
-inline void basis(double d, double* p) {
+inline void harmonics(double d, double* p) {
     double x = 1 - .5 * d * d, t = x, s = 1;
     for (int l = 1; l <= L; l++) {
         p[l - 1] = t;
@@ -38,59 +79,75 @@ inline void basis(double d, double* p) {
     }
     p[L] = -1 / d;
 }
+// Functions of an edge: 15 for the price of its angles, 14 for the transfer between its faces
+inline void splines(double d, double* p) {
+    double z = d - .75, g = (d - .60) * 20;
+    p[0] = 1;
+    p[1] = 5 * max(0., z - .08);
+    p[2] = 5 * max(0., z - .25);
+    p[NP] = z;
+    p[NP + 1] = z * z;
+    for (int k = 0; k < K; k++) p[3 + k] = p[NP + 2 + k] = max(0., 1 - fabs(g - k));
+}
 
 struct Fine {
-    static constexpr int NF = 239, NS = 240;  // side values H0 + DH * k with k < NF
-    static constexpr double H0 = .58, DH = .0025;
-    static constexpr int CAP = 192;                           // sample points of a face
-    static constexpr int NG = 512;                            // scoring grid of a nonedge
-    static constexpr int NU = 20, NV = 14, NW = NU + 2 * NV;  // fitting points of a nonedge: uniform ones and two windows
-    static constexpr int MH = 12;                             // memory of the quasi-Newton method
-    static constexpr int CELLS = 343;
+    static constexpr int NS = 240, NG = 256, CAP = 64, MH = 12;  // sides, distances, samples of a face, memory of the fit
+    static constexpr double H0 = .58, DH = .0025;  // sides H0 + DH * i
+    static constexpr double LIM = .607;            // largest circumradius
+    static constexpr int W = 48;                   // functions of an edge with padding: 13 harmonics, and 29 splines from place 16
 
-    struct Run {
-        int c0, len, at, cell;  // consecutive third sides in one cell, starting at knot number at
-    };
     struct Top {
         double v, y[3];
     };
-    struct Samples {
-        int n = 0, k[3][CAP];             // side numbers
-        double w[3][CAP], s[3][CAP];      // interpolation weights and signed angles
+    // A sample triangle with the functions of its sides, half of the energy and the sums of two signed angles
+    struct alignas(64) Sample {
+        float f[3][W];
+        double base, corner[3], y[3];
     };
-    struct Step {
-        array<float, D> s, y;
+    struct Secant {
+        Low s, y;
         double rho, alpha;
     };
     struct Spread {
         double mean, sd;
         int e;
     };
+    // Signed angles on a grid of triangles with spacing .02: opposite to the first side and to the last one
+    struct alignas(64) Geometry {
+        float s[32][32][32], t[32][32][32];
+        uint32_t near[32][32], inside[32][32];
+    };
+    // Functions of the sides of one face on the fine grid
+    struct alignas(64) Lines {
+        float q[3 * NS], m[3 * NS], lo[3], hi[3];
+    };
+    // Functions of a nonedge on its grid of distances and on 32 uniform points
+    struct alignas(64) Distances {
+        float all[L + 1][NG], few[L + 1][32];
+    };
 
     Graph G;
     Reference ref[NB];
-    double r[NS], P[L][NS], inv[NS], tz[NS], b1[NS], b2[NS], hw[NS][2];  // basis functions on the sides
-    int hk[NS];                                                          // first of the two active hat functions
-    int nc = 0;
-    vector<int> cs, first, ka, kb, kc;  // coarse sides, runs of each pair of sides, sides of the coarse knots
-    vector<Run> runs;
-    vector<double> A[3];
-    double PN[4][L + 1][NG], TN[NE][L + 1][NW];
-    int type[NE], peak[NE][2];
-    int lo[E], hi[E], clo[E], chi[E];  // admitted sides lo..hi and coarse sides clo..chi-1
-    Samples sel[F];
-    double scale[D], coef[E + NE][L];
-    double V[E][NS], W[E][NS], M[E][NS];  // half pair function, signed transfer and price of the angle
-    Vec x, previous;
+    alignas(64) float basis[L + 1 + NC][NS];
+    unique_ptr<Geometry[]> geo = make_unique<Geometry[]>(2);
+    Distances dist[4];
+    int grid[2][32], at[E + NE], ta[E + NE], type[NE], window[NE][2];
+    int lo[E], hi[E];  // admitted sides
+    vector<Sample> sel[F];
+    alignas(64) float V[E][NS], T[E][NS], M[E][NS];  // half pair function, transfer and price
+    Vec x, previous, scale;
     Params par;
-    double prox = 0;
-    int parity = 0, drop = 0;
-    vector<Step> hist = vector<Step>(MH);
+    alignas(64) double Y[RS][32], C[E][W], cn[NE][16], c0[NE][16], top0[NE];
+    alignas(64) float base[NE][64];
+    double lam[N], beta[NB], prox = 0;
+    int round = 0;
+    vector<Secant> hist = vector<Secant>(MH);
+    mt19937 noise{1};
 
+    static double side(int i) { return H0 + DH * i; }
     // Signed angles of a triangle with circumradius at most lim
-    static bool angles(const double* y, double* s, double lim = .607) {
-        double a = y[0] * y[0], b = y[1] * y[1], c = y[2] * y[2];
-        double d = 4 * b * c - (b + c - a) * (b + c - a);
+    static bool angles(const double* y, double* s, double lim) {
+        double a = y[0] * y[0], b = y[1] * y[1], c = y[2] * y[2], d = 4 * b * c - (b + c - a) * (b + c - a);
         if (d <= 0 || a * b * c > lim * lim * d) return false;
         s[0] = asin((b + c - a) / (y[1] * y[2] * sqrt(4 - a)));
         s[1] = asin((a + c - b) / (y[0] * y[2] * sqrt(4 - b)));
@@ -105,607 +162,610 @@ struct Fine {
             for (double& h : q.h) in >> h;
         }
         if (!in || !G.parse(word)) return false;
-        for (int i = 0; i < NF; i++) {
-            double d = H0 + DH * i, p[L + 1], z = (d - .60) * 20;
-            basis(d, p);
-            r[i] = d;
-            for (int l = 0; l < L; l++) P[l][i] = p[l];
-            inv[i] = p[L];
-            tz[i] = d - .75;
-            b1[i] = 5 * max(0., d - .83);
-            b2[i] = 5 * max(0., d - 1.);
-            int k = int(floor(z + 1e-9));
-            hk[i] = min(k, K);
-            hw[i][0] = k > K ? 0 : 1 - (z - k);
-            hw[i][1] = k >= K ? 0 : z - k;
+        double p[L + 1 + NC];
+        for (int i = 0; i < NS; i++) {
+            harmonics(side(i), p);
+            splines(side(i), p + L + 1);
+            for (int c = 0; c < L + 1 + NC; c++) basis[c][i] = c <= L ? .5 * p[c] : p[c];
         }
-        knots();
-        const double mins[4] = {.925, 1.2, 1.5, 1.75};
-        for (int t = 0; t < 4; t++)
-            for (int j = 0; j < NG; j++) {
-                double p[L + 1];
-                basis(mins[t] + (2 - mins[t]) * j / (NG - 1.), p);
-                for (int l = 0; l <= L; l++) PN[t][l][j] = p[l];
+        for (int g = 0; g < 2; g++) {
+            for (int k = 0; k < 32; k++) grid[g][k] = k < 30 ? 8 * k + 4 * g : k == 30 && !g ? 238 : -1;
+            for (int i = 0; i < 32 * 32 * 32; i++) {
+                int a = i / 1024, b = i / 32 % 32, c = i % 32;
+                double y[3], s[3] = {};
+                bool ok = grid[g][a] >= 0 && grid[g][b] >= 0 && grid[g][c] >= 0;
+                y[0] = side(grid[g][a]), y[1] = side(grid[g][b]), y[2] = side(grid[g][c]);
+                bool inside = ok && angles(y, s, LIM), near = inside || (ok && angles(y, s, 1.04 * LIM));
+                geo[g].s[a][b][c] = s[0];
+                geo[g].t[a][b][c] = s[2];
+                if (!c) geo[g].near[a][b] = geo[g].inside[a][b] = 0;
+                geo[g].near[a][b] |= uint32_t(near) << c;
+                geo[g].inside[a][b] |= uint32_t(inside) << c;
             }
-        for (int e = 0; e < NE; e++) {
-            type[e] = min(5, G.other[e].d) - 2;
-            peak[e][0] = peak[e][1] = NG / 2;
+        }
+        const double least[4] = {.925, 1.2, 1.5, 1.75};
+        for (int t = 0; t < 4; t++)
+            for (int j = 0; j < NG + 32; j++) {
+                harmonics(least[t] + (2 - least[t]) * (j < NG ? j / (NG - 1.) : (j - NG) / 31.), p);
+                for (int l = 0; l <= L; l++) (j < NG ? dist[t].all[l][j] : dist[t].few[l][j - NG]) = p[l];
+            }
+        for (int e = 0; e < E + NE; e++) {
+            const Pair& q = e < E ? G.edge[e] : G.other[e - E];
+            at[e] = 32 * q.i + q.j;
+            ta[e] = 32 * q.j + q.i;
+            if (e >= E) type[e - E] = min(5, q.d) - 2, window[e - E][0] = window[e - E][1] = NG / 2;
         }
         const double lead[] = {.819316, .691215, .562342, .435317, .315180, .203317, .106896};
-        for (int u = 0; u < DY; u++) {
-            int l = u / (N * R);
-            scale[u] = u % R || l >= 7 ? .55 : .035 / lead[l];
-        }
+        for (int l = 0; l < L; l++)
+            for (int q = 0; q < RANK[l]; q++)
+                for (int i = 0; i < N; i++) scale[(first_column(l) + q) * N + i] = q || l >= 7 ? .55 : .035 / lead[l];
         for (int i = 0; i < N; i++) scale[DY + i] = .04;
         scale[DL] = .12;
-        for (int u = DM; u < DB; u++) {
-            int z = (u - DM) % NC;
-            scale[u] = z < 3 || (z >= 3 + K && z < MC) ? .08 : z < 3 + K ? .016 : .008;
+        for (int u = 0; u < NC * E; u++) {
+            int c = u % NC;
+            scale[DM + u] = c < 3 || c == NP || c == NP + 1 ? .08 : c < NP ? .016 : .008;
         }
-        for (int u = DB; u < D; u++) scale[u] = .03;
+        for (int b = 0; b < NB; b++) scale[DB + b] = .03;
         return true;
-    }
-
-    // Triples of every fourth side, grouped by cells of width about .1 in each side
-    void knots() {
-        for (int i = 0; i < NF; i += 4) cs.push_back(i);
-        if (cs.back() != NF - 1) cs.push_back(NF - 1);
-        nc = cs.size();
-        first.assign(nc * nc + 1, 0);
-        auto part = [](double z) { return clamp(int(10 * z - 5.3), 0, 6); };
-        for (int a = 0; a < nc; a++)
-            for (int b = 0; b < nc; b++) {
-                int begin = runs.size();
-                for (int c = 0; c < nc; c++) {
-                    double y[3] = {r[cs[a]], r[cs[b]], r[cs[c]]}, s[3];
-                    if (!angles(y, s, .6072)) continue;
-                    int cell = part(y[0]) * 49 + part(y[1]) * 7 + part(y[2]);
-                    bool same = int(runs.size()) > begin && runs.back().cell == cell && runs.back().c0 + runs.back().len == c;
-                    if (same)
-                        runs.back().len++;
-                    else
-                        runs.push_back({c, 1, int(ka.size()), cell});
-                    ka.push_back(a);
-                    kb.push_back(b);
-                    kc.push_back(c);
-                    for (int j = 0; j < 3; j++) A[j].push_back(s[j]);
-                }
-                first[a * nc + b + 1] = runs.size();
-            }
     }
 
     void region(const Interval* b) {
         for (int e = 0; e < E; e++) {
             lo[e] = b[e].a < .5839 ? 0 : int(lround((b[e].a - H0) / DH));
             hi[e] = int(lround((b[e].b - H0) / DH));
-            clo[e] = 0;
-            chi[e] = nc;
-            while (cs[clo[e]] < lo[e]) clo[e]++;
-            while (cs[chi[e] - 1] > hi[e]) chi[e]--;
         }
     }
 
+    // Rotate the columns of the factors so that those in use carry most. The first one of the first seven keeps its role.
     void load(const Params& p) {
-        for (int u = 0; u < DY; u++) x[u] = p.t[u / (N * R)][u / R % N][u % R] / scale[u];
-        for (int i = 0; i < N; i++) x[DY + i] = p.lam[i] / scale[DY + i];
+        for (int l = 0; l < L; l++) {
+            const int keep = l < 7, n = R - keep, m = RANK[l] - keep;
+            double A[N][R], B[R][R] = {}, Q[R][R] = {}, rest = 0;
+            for (int i = 0; i < N; i++) {
+                if (keep) x[first_column(l) * N + i] = p.t[l][i][0];
+                for (int q = 0; q < n; q++) A[i][q] = p.t[l][i][q + keep];
+                for (int q = m; q < n; q++) rest += A[i][q] * A[i][q];
+            }
+            int order[R];
+            for (int q = 0; q < n; q++) Q[q][q] = 1, order[q] = q;
+            if (rest > 0) {
+                for (int a = 0; a < n; a++)
+                    for (int b = 0; b < n; b++)
+                        for (int i = 0; i < N; i++) B[a][b] += A[i][a] * A[i][b];
+                for (int sweep = 0; sweep < 12; sweep++)  // Jacobi rotations
+                    for (int a = 0; a < n; a++)
+                        for (int b = a + 1; b < n; b++) {
+                            if (fabs(B[a][b]) < 1e-15) continue;
+                            double z = (B[b][b] - B[a][a]) / (2 * B[a][b]), t = (z > 0 ? 1 : -1) / (fabs(z) + sqrt(1 + z * z));
+                            double c = 1 / sqrt(1 + t * t), s = t * c;
+                            auto turn = [&](double& u, double& v) {
+                                double w = c * u - s * v;
+                                v = s * u + c * v;
+                                u = w;
+                            };
+                            for (int k = 0; k < n; k++) turn(B[a][k], B[b][k]);
+                            for (int k = 0; k < n; k++) turn(B[k][a], B[k][b]), turn(Q[k][a], Q[k][b]);
+                        }
+                sort(order, order + n, [&](int a, int b) { return B[a][a] > B[b][b]; });
+            }
+            for (int q = 0; q < m; q++) {
+                double norm = 0, *y = &x[(first_column(l) + keep + q) * N];
+                for (int i = 0; i < N; i++) {
+                    y[i] = 0;
+                    for (int k = 0; k < n; k++) y[i] += A[i][k] * Q[k][order[q]];
+                    norm += y[i] * y[i];
+                }
+                if (norm < 1e-7)  // a vanishing column could never grow
+                    for (int i = 0; i < N; i++) y[i] += 2e-4 * normal_distribution<double>()(noise);
+            }
+        }
+        for (int i = 0; i < N; i++) x[DY + i] = p.lam[i];
         x[DL] = 0;
-        for (int u = 0; u < NC * E; u++) x[DM + u] = p.m[u / NC][u % NC] / scale[DM + u];
-        for (int b = 0; b < NB; b++) x[DB + b] = p.beta[b] / scale[DB + b];
+        copy(p.m[0], p.m[0] + NC * E, x.v + DM);
+        copy(p.beta, p.beta + NB, x.v + DB);
+        for (int u = 0; u < D; u++) x[u] /= scale[u];
     }
 
+    // Parameters and coefficients of all pair functions
     void unpack(const Vec& v) {
-        for (int u = 0; u < DY; u++) par.t[u / (N * R)][u / R % N][u % R] = scale[u] * v[u];
-        for (int i = 0; i < N; i++) par.lam[i] = scale[DY + i] * v[DY + i] + scale[DL] * v[DL];
-        for (int e = 0; e < E; e++)
-            for (int j = 0; j < NC; j++) {
-                double m = scale[DM + NC * e + j] * v[DM + NC * e + j];
-                par.m[e][j] = j < 3 + K ? max(0., m) : m;
-            }
-        for (int b = 0; b < NB; b++) par.beta[b] = max(0., scale[DB + b] * v[DB + b]);
-        for (int e = 0; e < E + NE; e++) {
-            auto p = e < E ? G.edge[e] : G.other[e - E];
-            for (int l = 0; l < L; l++) {
-                const double *a = par.t[l][p.i], *b = par.t[l][p.j];
-                double y = 0;
-                for (int q = 0; q < R; q++) y += a[q] * b[q];
-                coef[e][l] = y;
-            }
-            for (int b = 0; b < NB; b++) coef[e][0] -= 2 * par.beta[b] * ref[b].h[e];
-        }
-    }
-
-    void sides() {
+        for (int c = 0; c < RS; c++)
+            for (int i = 0; i < N; i++) Y[c][i] = scale[c * N + i] * v[c * N + i];
+        for (int i = 0; i < N; i++) lam[i] = scale[DY + i] * v[DY + i] + scale[DL] * v[DL];
         for (int e = 0; e < E; e++) {
-            int a = lo[e], b = hi[e] + 1;
-            double *v = V[e], *w = W[e], *m = M[e];
-            const double* c = par.m[e];
-            for (int i = a; i < b; i++) v[i] = inv[i];
-            for (int l = 0; l < L; l++) {
-                double z = coef[e][l];
-                const double* p = P[l];
-                for (int i = a; i < b; i++) v[i] += z * p[i];
-            }
-            double h[K + 3] = {}, s[K + 3] = {};
-            for (int k = 0; k < K; k++) {
-                h[k + 1] = c[3 + k];
-                s[k + 1] = c[MC + k];
-            }
-            for (int i = a; i < b; i++) {
-                int k = hk[i] + 1;
-                v[i] *= .5;
-                w[i] = tz[i] * (c[3 + K] + tz[i] * c[4 + K]) + hw[i][0] * s[k] + hw[i][1] * s[k + 1];
-                m[i] = c[0] + b1[i] * c[1] + b2[i] * c[2] + hw[i][0] * h[k] + hw[i][1] * h[k + 1];
-            }
+            double* c = C[e] + 16;
+            for (int j = 0; j < NC; j++) c[j] = scale[DM + NC * e + j] * v[DM + NC * e + j];
+            for (int j = 0; j < NP; j++) c[j] = max(0., c[j]);
         }
-    }
-
-    // Functions of side j of face f and the coefficient of its signed angle
-    void faceside(int f, int j, double* q, double* m) const {
-        const Face& a = G.face[f];
-        int e = a.e[j];
-        double g = a.sign[j], l = par.lam[a.i[(j + 1) % 3]] + par.lam[a.i[(j + 2) % 3]];
-        for (int i = lo[e]; i <= hi[e]; i++) {
-            q[i] = V[e][i] + g * W[e][i];
-            m[i] = M[e][i] + l;
+        for (int b = 0; b < NB; b++) beta[b] = max(0., scale[DB + b] * v[DB + b]);
+        alignas(64) double Z[N * 32];
+        for (int l = 0; l < L; l++) {
+            for (int i = 0; i < N; i++)
+                for (int h = i / 8; h < 4; h++) {  // entries above the diagonal
+                    F8 t = _mm512_setzero_pd();
+                    for (int c = first_column(l); c < first_column(l) + RANK[l]; c++) t += _mm512_set1_pd(Y[c][i]) * _mm512_load_pd(Y[c] + 8 * h);
+                    _mm512_store_pd(Z + 32 * i + 8 * h, t);
+                }
+            for (int e = 0; e < E; e++) C[e][l] = Z[at[e]];
+            for (int e = 0; e < NE; e++) cn[e][l] = Z[at[E + e]];
         }
+        for (int b = 0; b < NB; b++)
+            if (beta[b] > 0) {
+                for (int e = 0; e < E; e++) C[e][0] -= 2 * beta[b] * ref[b].h[e];
+                for (int e = 0; e < NE; e++) cn[e][0] -= 2 * beta[b] * ref[b].h[E + e];
+            }
     }
-
     double constant() const {
         double v = 0;
-        for (int i = 0; i < N; i++) v -= 2 * M_PI * par.lam[i];
-        for (int b = 0; b < NB; b++) v += par.beta[b] * ref[b].free;
+        for (int i = 0; i < N; i++) v -= 2 * M_PI * lam[i];
+        for (int b = 0; b < NB; b++) v += beta[b] * ref[b].free;
+        for (int c = 0; c < RS; c++)
+            for (int i = 0; i < N; i++) v += .5 * Y[c][i] * Y[c][i];
         return v;
     }
-
-    double at(const double (*q)[NS], const double (*m)[NS], const double* y) const {
-        double s[3], t = 0;
-        if (!angles(y, s)) return -1e300;
-        for (int j = 0; j < 3; j++) {
-            double z = (y[j] - H0) / DH;
-            int k = min(int(z), NF - 2);
-            double w = z - k;
-            double a = q[j][k] + (w > 1e-9 ? w * (q[j][k + 1] - q[j][k]) : 0);
-            double b = m[j][k] + (w > 1e-9 ? w * (m[j][k + 1] - m[j][k]) : 0);
-            t += a + s[j] * b;
-        }
-        return t;
+    void store() {
+        memset(&par, 0, sizeof par);
+        for (int l = 0; l < L; l++)
+            for (int q = 0; q < RANK[l]; q++)
+                for (int i = 0; i < N; i++) par.t[l][i][q] = Y[first_column(l) + q][i];
+        copy(lam, lam + N, par.lam);
+        for (int e = 0; e < E; e++) copy(C[e] + 16, C[e] + 16 + NC, par.m[e]);
+        copy(beta, beta + NB, par.beta);
     }
 
-    // Last admissible point on the way from an admissible point a towards b
-    static double reach(const double* a, const double* b, int steps, double* y) {
-        double c = 0, d = 1, s[3];
-        for (int k = 0; k < steps; k++) {
-            double u = .5 * (c + d);
-            for (int j = 0; j < 3; j++) y[j] = a[j] + u * (b[j] - a[j]);
-            (angles(y, s) ? c : d) = u;
-        }
-        for (int j = 0; j < 3; j++) y[j] = a[j] + c * (b[j] - a[j]);
-        return c;
-    }
-
-    // Pattern search in the box, stopping at the circumradius bound where necessary
-    void refine(const double (*q)[NS], const double (*m)[NS], const double* bl, const double* bh, Top& t) const {
-        for (double h : {.005, .0025, .00125, .0006})
-            for (int it = 0; it < 4; it++) {
-                Top best = t;
-                for (int d = 0; d < 27; d++) {
-                    if (d == 13) continue;
-                    int o[3] = {d % 3 - 1, d / 3 % 3 - 1, d / 9 - 1};
-                    double y[3];
-                    bool same = true;
-                    for (int j = 0; j < 3; j++) {
-                        y[j] = min(bh[j], max(bl[j], t.y[j] + h * o[j]));
-                        same &= y[j] == t.y[j];
-                    }
-                    if (same) continue;
-                    double v = at(q, m, y);
-                    if (v < -1e200) {
-                        double z[3];
-                        if (reach(t.y, y, 9, z) == 0) continue;
-                        copy(z, z + 3, y);
-                        v = at(q, m, y);
-                    }
-                    if (v > best.v) {
-                        best.v = v;
-                        copy(y, y + 3, best.y);
-                    }
-                }
-                if (best.v <= t.v + 1e-9) break;
-                t = best;
+    // Functions of all edges on the fine grid
+    void sides() {
+        for (int e = 0; e < E; e++) {
+            alignas(64) float c[W];
+            for (int j = 0; j < W; j++) c[j] = C[e][j];
+            for (int i = 0; i < NS; i += 16) {
+                F16 v = _mm512_load_ps(basis[L] + i), t = _mm512_setzero_ps(), m = t;
+                for (int l = 0; l < L; l++) v += all(c[l]) * _mm512_load_ps(basis[l] + i);
+                for (int j = 0; j < NP; j++) m += all(c[16 + j]) * _mm512_load_ps(basis[L + 1 + j] + i);
+                for (int j = NP; j < NC; j++) t += all(c[16 + j]) * _mm512_load_ps(basis[L + 1 + j] + i);
+                _mm512_store_ps(V[e] + i, v);
+                _mm512_store_ps(T[e] + i, t);
+                _mm512_store_ps(M[e] + i, m);
             }
-    }
-
-    void push(Samples& S, const Top& t) {
-        for (int i = 0; i < S.n; i++) {
-            double d = 0;
-            for (int j = 0; j < 3; j++) d = max(d, fabs(H0 + DH * (S.k[j][i] + S.w[j][i]) - t.y[j]));
-            if (d < 4e-4) return;
-        }
-        double s[3];
-        if (!angles(t.y, s, .61)) return;
-        int i = S.n < CAP ? S.n++ : drop++ % CAP;
-        for (int j = 0; j < 3; j++) {
-            double z = (t.y[j] - H0) / DH;
-            int k = min(int(z), NF - 2);
-            S.k[j][i] = k;
-            S.w[j][i] = z - k;
-            S.s[j][i] = s[j];
         }
     }
-
-    // Best coarse knot of every cell. A quick pass visits every second value of two sides, alternating between calls.
-    void scan(int f, const double (*q)[NS], const double (*m)[NS], bool quick, double* top, int* which) const {
+    void lines(int f, Lines& A) const {
         const Face& a = G.face[f];
-        double cq[3][64], cm[3][64], buf[64];
-        int l[3], h[3];
         for (int j = 0; j < 3; j++) {
-            l[j] = clo[a.e[j]];
-            h[j] = chi[a.e[j]];
-            for (int i = l[j]; i < h[j]; i++) {
-                cq[j][i] = q[j][cs[i]];
-                cm[j][i] = m[j][cs[i]];
-            }
+            const int e = a.e[j];
+            const float s = a.sign[j], l = lam[a.i[(j + 1) % 3]] + lam[a.i[(j + 2) % 3]];
+            for (int i = 0; i < NS; i++) A.q[j * NS + i] = V[e][i] + s * T[e][i];
+            for (int i = 0; i < NS; i++) A.m[j * NS + i] = M[e][i] + l;
+            A.lo[j] = side(lo[e]);
+            A.hi[j] = side(hi[e]);
         }
-        int stride = quick ? 2 : 1;
-        int s0 = quick && h[0] - l[0] > 3 ? parity : 0, s1 = quick && h[1] - l[1] > 3 ? parity : 0;
-        fill_n(top, CELLS, -1e9);
-        for (int i = l[0] + s0; i < h[0]; i += stride)
-            for (int k = l[1] + s1; k < h[1]; k += stride) {
-                double base = cq[0][i] + cq[1][k], m0 = cm[0][i], m1 = cm[1][k];
-                for (int z = first[i * nc + k]; z < first[i * nc + k + 1]; z++) {
-                    const Run& u = runs[z];
-                    int from = max(u.c0, l[2]), to = min(u.c0 + u.len, h[2]), w = to - from, g = u.at + from - u.c0;
-                    if (w <= 0) continue;
-                    const double *a0 = &A[0][g], *a1 = &A[1][g], *a2 = &A[2][g], *q2 = &cq[2][from], *m2 = &cm[2][from];
-                    double mx = -1e300;
-                    for (int c = 0; c < w; c++) {
-                        double y = base + a0[c] * m0 + a1[c] * m1 + a2[c] * m2[c] + q2[c];
-                        buf[c] = y;
-                        mx = max(mx, y);
-                    }
-                    if (mx > top[u.cell]) {
-                        int c = 0;
-                        while (buf[c] < mx) c++;
-                        top[u.cell] = mx;
-                        which[u.cell] = g + c;
-                    }
-                }
-            }
     }
 
-    // Refined local maxima of face f. Returns none if its box contains no admitted triangle.
-    vector<Top> maxima(int f, int add, bool quick) const {
-        const Face& a = G.face[f];
-        double q[3][NS], m[3][NS], bl[3], bh[3], top[CELLS];
-        int which[CELLS], order[CELLS], n = 0;
-        for (int j = 0; j < 3; j++) {
-            faceside(f, j, q[j], m[j]);
-            bl[j] = r[lo[a.e[j]]];
-            bh[j] = r[hi[a.e[j]]];
-        }
-        scan(f, q, m, quick, top, which);
-        for (int c = 0; c < CELLS; c++)
-            if (top[c] > -1e8) order[n++] = c;
-        vector<Top> out;
-        if (!n) {  // a small box may avoid all coarse knots
-            Top t{-1e300, {}};
-            for (int k = 0; k < 343; k++) {
-                double y[3] = {bl[0] + (bh[0] - bl[0]) * (k % 7) / 6, bl[1] + (bh[1] - bl[1]) * (k / 7 % 7) / 6,
-                               bl[2] + (bh[2] - bl[2]) * (k / 49) / 6};
-                double v = at(q, m, y);
-                if (v > t.v) {
-                    t.v = v;
-                    copy(y, y + 3, t.y);
-                }
-            }
-            if (t.v < -1e200) return out;
-            refine(q, m, bl, bh, t);
-            out.push_back(t);
-            return out;
-        }
-        int count = min({quick ? max(add, 12) : max(add, 28), n, 64});
-        partial_sort(order, order + count, order + n, [&](int c, int d) { return top[c] > top[d]; });
-        for (int z = 0; z < count; z++) {
-            if (z >= 8 && top[order[z]] < top[order[0]] - .02) break;
-            int g = which[order[z]];
-            Top t{0, {r[cs[ka[g]]], r[cs[kb[g]]], r[cs[kc[g]]]}};
-            t.v = at(q, m, t.y);
-            if (t.v < -1e200) {  // a coarse knot just outside the circumradius bound
-                double inside[3], s[3], y[3];
-                for (int j = 0; j < 3; j++) inside[j] = min(bh[j], max(bl[j], .85));
-                if (!angles(inside, s)) continue;
-                reach(inside, t.y, 14, y);
-                copy(y, y + 3, t.y);
-                t.v = at(q, m, t.y);
-            }
-            refine(q, m, bl, bh, t);
-            out.push_back(t);
-        }
-        return out;
-    }
-
-    // Score of the region at x. With add > 0 the maxima become samples for the next fit. A quick score is only an estimate.
-    double rescore(int add, bool quick = false) {
-        unpack(x);
-        sides();
-        parity ^= 1;
-        double value = constant();
-        for (int u = 0; u < DY; u++) {
-            double t = x[u] * scale[u];
-            value += .5 * t * t;
-        }
-        for (int f = 0; f < F; f++) {
-            auto T = maxima(f, add, quick);
-            double best = -1e300;
-            for (auto& t : T) best = max(best, t.v);
-            if (best < -1e200) return 100;  // the region has no realisation
-            value += best;
-            if (add > 0)
-                for (auto& t : T) push(sel[f], t);
-        }
-        for (int e = 0; e < NE; e++) {
-            const auto& T = PN[type[e]];
-            double u[NG];
-            for (int j = 0; j < NG; j++) u[j] = T[L][j];
-            for (int l = 0; l < L; l++) {
-                double c = coef[E + e][l];
-                for (int j = 0; j < NG; j++) u[j] += c * T[l][j];
-            }
-            int b = max_element(u, u + NG) - u;
-            double v = u[b];
-            if (b > 0 && b < NG - 1) {
-                double p = u[b - 1] - 2 * u[b] + u[b + 1], g = .5 * (u[b + 1] - u[b - 1]);
-                if (p < 0) v -= .5 * g * g / p;
-            }
-            value += v;
-            if (add > 0) window(e, b);
-        }
-        return -value - U;
-    }
-
-    // Fitting points of a nonedge: uniform ones and windows about its two latest maxima
-    void window(int e, int b) {
-        if (abs(b - peak[e][0]) > 2) {
-            peak[e][1] = peak[e][0];
-            peak[e][0] = b;
-        }
-        const auto& T = PN[type[e]];
-        int n = 0;
-        auto column = [&](int j) {
-            for (int l = 0; l <= L; l++) TN[e][l][n] = T[l][j];
-            n++;
+    // Face function from the values q of its sides and the coefficients m of the signed angles.
+    // The square of LIM over the circumradius is returned in room.
+    static F16 triangle(const F16* y, const F16* q, const F16* m, F16& room) {
+        F16 a = y[0] * y[0], b = y[1] * y[1], c = y[2] * y[2], u = b + c - a, v = a + c - b, w = a + b - c;
+        room = all(LIM * LIM) * (all(4) * b * c - u * u) / (a * b * c);
+        auto angle = [](F16 u, F16 z) {
+            F16 r = _mm512_rsqrt14_ps(z);
+            return arcsine(u * r * (all(1.5f) - all(.5f) * z * r * r));
         };
-        for (int k = 0; k < NU; k++) column(k * (NG - 1) / (NU - 1));
-        for (int w = 0; w < 2; w++) {
-            int c = clamp(peak[e][w], 2 * NV, NG - 1 - 2 * NV);
-            for (int k = 0; k < NV; k++) column(clamp(c + (2 * k - NV + 1) * (w ? 2 : 1), 0, NG - 1));
+        return q[0] + q[1] + q[2] + m[0] * angle(u, b * c * (all(4) - a)) + m[1] * angle(v, a * c * (all(4) - b)) + m[2] * angle(w, a * b * (all(4) - c));
+    }
+    static void interpolate(const Lines& A, F16 y, I16 place, F16& q, F16& m) {
+        F16 g = (y - all(H0)) * all(1 / DH);
+        I16 i = _mm512_max_epi32(_mm512_min_epi32(_mm512_cvttps_epi32(g), _mm512_set1_epi32(NS - 2)), _mm512_setzero_si512());
+        g = g - _mm512_cvtepi32_ps(i);
+        i = _mm512_add_epi32(i, place);
+        F16 a = _mm512_i32gather_ps(i, A.q, 4), b = _mm512_i32gather_ps(i, A.m, 4);
+        q = a + g * (_mm512_i32gather_ps(i, A.q + 1, 4) - a);
+        m = b + g * (_mm512_i32gather_ps(i, A.m + 1, 4) - b);
+    }
+    // Pattern search on 27 points at a time. Triangles with too large circumradius are scaled down.
+    static void refine(const Lines& A, Top& t, float least) {
+        struct Stencil {
+            I16 p[3][2], place;
+            Stencil() {
+                alignas(64) int q[3][2][16], w[16];
+                for (int i = 0; i < 32; i++) {
+                    int k = i < 27 ? i : 13;
+                    q[0][i / 16][i % 16] = k % 3;
+                    q[1][i / 16][i % 16] = 3 + k / 3 % 3;
+                    q[2][i / 16][i % 16] = 6 + k / 9;
+                }
+                for (int i = 0; i < 16; i++) w[i] = NS * min(2, i / 3);
+                for (int j = 0; j < 6; j++) p[j / 2][j % 2] = _mm512_load_si512(q[j / 2][j % 2]);
+                place = _mm512_load_si512(w);
+            }
+        };
+        static const Stencil I;
+        float v = -1e9f, y[3] = {float(t.y[0]), float(t.y[1]), float(t.y[2])}, h = .01f;
+        for (int it = 0; it < 40 && h > least; it++) {
+            alignas(64) float z[16], u[32], w[3][32];
+            for (int i = 0; i < 16; i++) z[i] = i < 9 ? min(A.hi[i / 3], max(A.lo[i / 3], y[i / 3] + h * (i % 3 - 1))) : 1;
+            F16 a = _mm512_load_ps(z), b, c;
+            interpolate(A, a, I.place, b, c);
+            for (int k = 0; k < 2; k++) {
+                F16 s[3], q[3], m[3], room;
+                for (int j = 0; j < 3; j++) {
+                    s[j] = _mm512_permutexvar_ps(I.p[j][k], a);
+                    q[j] = _mm512_permutexvar_ps(I.p[j][k], b);
+                    m[j] = _mm512_permutexvar_ps(I.p[j][k], c);
+                }
+                F16 r = triangle(s, q, m, room);
+                if (__mmask16 out = _mm512_cmp_ps_mask(room, all(1), _CMP_LT_OQ)) {
+                    __mmask16 ok = _mm512_cmp_ps_mask(room, all(.5f), _CMP_GT_OQ);
+                    F16 factor = _mm512_mask_mul_ps(all(1), out, _mm512_sqrt_ps(_mm512_max_ps(room, all(.1f))), all(1 - 3e-7f));
+                    for (int j = 0; j < 3; j++) {
+                        s[j] = s[j] * factor;
+                        ok &= _mm512_cmp_ps_mask(s[j], all(A.lo[j] - 1e-6f), _CMP_GE_OQ);
+                        interpolate(A, s[j], _mm512_set1_epi32(NS * j), q[j], m[j]);
+                    }
+                    r = _mm512_mask_blend_ps(ok, all(-1e9f), triangle(s, q, m, room));
+                }
+                _mm512_store_ps(u + 16 * k, r);
+                for (int j = 0; j < 3; j++) _mm512_store_ps(w[j] + 16 * k, s[j]);
+            }
+            int k = max_element(u, u + 27) - u;
+            if (u[k] > v + 1e-6f) {
+                v = u[k];
+                for (int j = 0; j < 3; j++) y[j] = w[j][k];
+            } else {
+                h *= .5f;
+            }
         }
+        t.v = v;
+        for (int j = 0; j < 3; j++) t.y[j] = y[j];
+    }
+    // Value in double precision
+    double exact(int f, const double* y) const {
+        const Face& a = G.face[f];
+        double s[3], p[L + 1], q[NC], u = 0;
+        if (!angles(y, s, LIM * (1 + 1e-6))) return -1e300;
+        for (int j = 0; j < 3; j++) {
+            const double* c = C[a.e[j]];
+            harmonics(y[j], p);
+            splines(y[j], q);
+            double v = p[L], t = 0, m = lam[a.i[(j + 1) % 3]] + lam[a.i[(j + 2) % 3]];
+            for (int l = 0; l < L; l++) v += c[l] * p[l];
+            for (int k = 0; k < NP; k++) m += c[16 + k] * q[k];
+            for (int k = NP; k < NC; k++) t += c[16 + k] * q[k];
+            u += .5 * v + a.sign[j] * t + s[j] * m;
+        }
+        return u;
     }
 
+    // Local maxima of face f within slack of the largest one, from one grid or both. None if there is no admitted triangle.
+    void maxima(int f, float slack, int grids, float least, vector<Top>& out) {
+        static thread_local struct alignas(64) {
+            float v[34][34][32];
+        } cube;
+        const F16 none = all(-1e6f);
+        Lines A;
+        lines(f, A);
+        out.clear();
+        float best = -1e5f;
+        for (int g = 0; g < 2; g++) {
+            if (!(grids >> g & 1)) continue;
+            const Geometry& Q = geo[g];
+            alignas(64) float q[3][32], m[3][32];
+            int from[3], to[3];
+            uint32_t last = 0;
+            for (int j = 0; j < 3; j++) {
+                from[j] = 32, to[j] = 0;
+                for (int k = 0; k < 32; k++) {
+                    const int i = grid[g][k], e = G.face[f].e[j];
+                    const bool ok = i >= lo[e] && i <= hi[e] && i >= 0;
+                    q[j][k] = ok ? A.q[j * NS + i] : 0;
+                    m[j][k] = ok ? A.m[j * NS + i] : 0;
+                    if (ok) from[j] = min(from[j], k), to[j] = k + 1;
+                    if (ok && j == 2) last |= 1u << k;
+                }
+            }
+            if (from[0] >= to[0] || from[1] >= to[1] || !last) continue;
+            for (int i = from[0]; i <= to[0] + 1; i++)
+                for (int j : {from[1], to[1] + 1}) _mm512_store_ps(cube.v[i][j], none), _mm512_store_ps(cube.v[i][j] + 16, none);
+            for (int j = from[1]; j <= to[1] + 1; j++)
+                for (int i : {from[0], to[0] + 1}) _mm512_store_ps(cube.v[i][j], none), _mm512_store_ps(cube.v[i][j] + 16, none);
+            F16 top = none;
+            for (int i = from[0]; i < to[0]; i++)
+                for (int j = from[1]; j < to[1]; j++) {
+                    const uint32_t near = Q.near[i][j] & last, inside = Q.inside[i][j] & last;
+                    const F16 c = all(q[0][i] + q[1][j]), a = all(m[0][i]), b = all(m[1][j]);
+                    for (int h = 0; h < 32; h += 16) {
+                        F16 v = c + _mm512_load_ps(q[2] + h) + a * _mm512_load_ps(Q.s[i][j] + h) + b * _mm512_load_ps(Q.s[j][i] + h) +
+                                _mm512_load_ps(m[2] + h) * _mm512_load_ps(Q.t[i][j] + h);
+                        _mm512_store_ps(cube.v[i + 1][j + 1] + h, _mm512_mask_blend_ps(near >> h, none, v));
+                        top = _mm512_mask_max_ps(top, inside >> h, top, v);
+                    }
+                }
+            best = max(best, _mm512_reduce_max_ps(top));
+            const F16 bar = all(best - slack);
+            for (int i = from[0] + 1; i <= to[0]; i++)
+                for (int j = from[1] + 1; j <= to[1]; j++)
+                    for (int h = 0; h < 32; h += 16) {
+                        const F16 v = _mm512_load_ps(cube.v[i][j] + h);
+                        unsigned todo = _mm512_cmp_ps_mask(v, bar, _CMP_GE_OQ);
+                        for (int k = 0; k < 9 && todo; k++) {
+                            const I16 a = _mm512_load_si512(cube.v[i + k / 3 - 1][j + k % 3 - 1]), b = _mm512_load_si512(cube.v[i + k / 3 - 1][j + k % 3 - 1] + 16);
+                            const I16 z = _mm512_castps_si512(none);
+                            F16 l = _mm512_castsi512_ps(h ? _mm512_alignr_epi32(b, a, 15) : _mm512_alignr_epi32(a, z, 15));
+                            F16 r = _mm512_castsi512_ps(h ? _mm512_alignr_epi32(z, b, 1) : _mm512_alignr_epi32(b, a, 1));
+                            F16 u = _mm512_max_ps(l, r);
+                            if (k != 4) u = _mm512_max_ps(u, _mm512_castsi512_ps(h ? b : a));
+                            todo &= _mm512_cmp_ps_mask(v, u, _CMP_GE_OQ);
+                        }
+                        for (; todo; todo &= todo - 1) {
+                            int k = h + __builtin_ctz(todo);
+                            out.push_back({cube.v[i][j][k], {side(grid[g][i - 1]), side(grid[g][j - 1]), side(grid[g][k])}});
+                        }
+                    }
+        }
+        if (out.empty())  // a small box may avoid the grid
+            for (int k = 0; k < 125; k++) {
+                Top t{best, {}};
+                double s[3];
+                const int o[3] = {k % 5, k / 5 % 5, k / 25};
+                for (int j = 0; j < 3; j++) t.y[j] = A.lo[j] + (A.hi[j] - A.lo[j]) * o[j] / 4.;
+                if (angles(t.y, s, LIM)) out.push_back(t);
+            }
+        size_t n = 0;
+        for (auto& t : out)
+            if (t.v >= best - slack) {
+                refine(A, t, least);
+                if (t.v > -1e5) out[n++] = t;
+            }
+        out.resize(n);
+    }
+
+    void push(int f, const double* y) {
+        const Face& a = G.face[f];
+        for (auto& s : sel[f])
+            if (max({fabs(s.y[0] - y[0]), fabs(s.y[1] - y[1]), fabs(s.y[2] - y[2])}) < 4e-4) return;
+        double s[3], p[L + 1], q[NC];
+        if (!angles(y, s, 1.01 * LIM)) return;
+        if (sel[f].size() >= CAP) sel[f].erase(sel[f].begin());
+        Sample z{};
+        for (int j = 0; j < 3; j++) {
+            harmonics(y[j], p);
+            splines(y[j], q);
+            for (int l = 0; l < L; l++) z.f[j][l] = .5 * p[l];
+            for (int c = 0; c < NC; c++) z.f[j][16 + c] = (c < NP ? s[j] : a.sign[j]) * q[c];
+            z.base += .5 * p[L];
+            z.corner[j] = s[(j + 1) % 3] + s[(j + 2) % 3];
+            z.y[j] = y[j];
+        }
+        sel[f].push_back(z);
+    }
     // Drop samples outside the region
     void prune() {
+        for (int f = 0; f < F; f++)
+            erase_if(sel[f], [&](const Sample& s) {
+                for (int j = 0; j < 3; j++) {
+                    int e = G.face[f].e[j];
+                    if (s.y[j] < side(lo[e]) - 1e-6 || s.y[j] > side(hi[e]) + 1e-6) return true;
+                }
+                return false;
+            });
+    }
+
+    // Score of the region at x. With add the maxima become samples for the next fit.
+    double rescore(bool add, bool quick = false) {
+        static thread_local vector<Top> tops;
+        unpack(x);
+        store();
+        sides();
+        double val = constant();
+        const int grids = quick ? 1 << (round++ & 1) : 3;
         for (int f = 0; f < F; f++) {
-            Samples& S = sel[f];
-            const Face& a = G.face[f];
-            int n = 0;
-            for (int i = 0; i < S.n; i++) {
-                bool ok = true;
-                for (int j = 0; j < 3; j++) {
-                    double z = S.k[j][i] + S.w[j][i];
-                    ok &= z >= lo[a.e[j]] - 1e-6 && z <= hi[a.e[j]] + 1e-6;
-                }
-                if (!ok) continue;
-                for (int j = 0; j < 3; j++) {
-                    S.k[j][n] = S.k[j][i];
-                    S.w[j][n] = S.w[j][i];
-                    S.s[j][n] = S.s[j][i];
-                }
-                n++;
-            }
-            S.n = n;
+            maxima(f, add ? .02f : .006f, grids, quick ? .001f : .0003f, tops);
+            double best = -1e300;
+            for (auto& t : tops) best = max(best, quick ? t.v : exact(f, t.y));
+            if (best < -1e200) return 100;  // the region has no realisation
+            val += best;
+            if (add) for (auto& t : tops) push(f, t.y);
         }
+        for (int e = 0; e < NE; e++) {
+            const auto& A = dist[type[e]].all;
+            alignas(64) float u[NG];
+            for (int j = 0; j < NG; j += 16) {
+                F16 v = _mm512_load_ps(A[L] + j);
+                for (int l = 0; l < L; l++) v += all(cn[e][l]) * _mm512_load_ps(A[l] + j);
+                _mm512_store_ps(u + j, v);
+            }
+            const int b = max_element(u, u + NG) - u;
+            auto value = [&](int j) {
+                double v = A[L][j];
+                for (int l = 0; l < L; l++) v += cn[e][l] * A[l][j];
+                return v;
+            };
+            double v = value(b);
+            if (b > 0 && b < NG - 1) {  // parabola through three points
+                double y = value(b - 1), z = value(b + 1), p = y - 2 * v + z, g = .5 * (z - y);
+                if (p < 0) v -= .5 * g * g / p;
+            }
+            val += v;
+            if (!add) continue;
+            // One window about the maximum and one about the largest value elsewhere
+            for (int j = max(0, b - 11); j < min(NG, b + 12); j++) u[j] = -1e9f;
+            window[e][0] = clamp(b - 8, 0, NG - 16);
+            window[e][1] = clamp(int(max_element(u, u + NG) - u) - 8, 0, NG - 16);
+        }
+        return -val - U;
     }
 
-    // Smoothed maximum. The entries are replaced by weights with sum one. The exponential is approximate.
-    static double softmax(double* u, int n, double sig) {
-        double m = u[0], s = 0, c = 1 / sig / 64;
-        for (int i = 1; i < n; i++) m = max(m, u[i]);
-        for (int i = 0; i < n; i++) {
-            double y = 1 + (u[i] - m) * c;
-            y = y > 0 ? y : 0;
-            for (int k = 0; k < 6; k++) y *= y;
-            u[i] = y;
-            s += y;
-        }
-        double z = 1 / s;
-        for (int i = 0; i < n; i++) u[i] *= z;
-        return m + sig * log(s);
-    }
-
-    void values(int f, double* u) const {
-        const Samples& S = sel[f];
-        double q[NS], m[NS];
-        fill_n(u, S.n, 0.);
-        for (int j = 0; j < 3; j++) {
-            faceside(f, j, q, m);
-            const int* k = S.k[j];
-            const double *w = S.w[j], *s = S.s[j];
-            for (int i = 0; i < S.n; i++) {
-                int a = k[i];
-                double z = w[i], y = 1 - z, qa = q[a] * y, ma = m[a] * y;
-                if (z > 0) {
-                    qa += q[a + 1] * z;
-                    ma += m[a + 1] * z;
-                }
-                u[i] += qa + s[i] * ma;
+    // Functions of the nonedges are computed relative to their values here, which allows single precision.
+    void centre() {
+        unpack(x);
+        memcpy(c0, cn, sizeof c0);
+        for (int e = 0; e < NE; e++) {
+            const Distances& A = dist[type[e]];
+            alignas(64) double u[64];
+            for (int h = 0; h < 64; h += 8) {
+                auto row = [&](int l) { return wide(h < 32 ? A.few[l] + h : A.all[l] + window[e][h >= 48] + h % 16); };
+                F8 v = row(L);
+                for (int l = 0; l < L; l++) v += _mm512_set1_pd(cn[e][l]) * row(l);
+                _mm512_store_pd(u + h, v);
             }
+            top0[e] = *max_element(u, u + 64);
+            for (int j = 0; j < 64; j++) base[e][j] = u[j] - top0[e];
         }
     }
 
     // Smoothed objective on the samples and its gradient
     double eval(const Vec& v, Vec& g, double sig) {
-        static thread_local double g0[E][NS], gs[E][NS], g1[E][NS], gr[E + NE][L], dm[E][NC];
+        alignas(64) static thread_local double GC[E][W];
+        alignas(64) static thread_local float gn[NE][16];
+        alignas(64) double sum[(F + NE + 7) / 8 * 8], dl[N];
         unpack(v);
-        sides();
-        memset(g0, 0, sizeof g0);
-        memset(gs, 0, sizeof gs);
-        memset(g1, 0, sizeof g1);
-        memset(dm, 0, sizeof dm);
-        double val = constant(), dl[N];
+        memset(GC, 0, sizeof GC);
+        double val = constant();
         fill_n(dl, N, -2 * M_PI);
+        fill(sum, end(sum), 1.);
         for (int f = 0; f < F; f++) {
             const Face& a = G.face[f];
-            const Samples& S = sel[f];
-            double u[CAP];
-            values(f, u);
-            val += softmax(u, S.n, sig);
-            for (int j = 0; j < 3; j++) {
-                int e = a.e[j];
-                double sg = a.sign[j], *p0 = g0[e], *ps = gs[e], *p1 = g1[e], tot = 0;
-                for (int i = 0; i < S.n; i++) {
-                    double w = u[i];
-                    if (w == 0) continue;
-                    int k = S.k[j][i];
-                    double z = w * S.s[j][i], t = S.w[j][i], y = 1 - t;
-                    p0[k] += w * y;
-                    p0[k + 1] += w * t;
-                    ps[k] += sg * w * y;
-                    ps[k + 1] += sg * w * t;
-                    p1[k] += z * y;
-                    p1[k + 1] += z * t;
-                    tot += z;
+            const int n = sel[f].size();
+            alignas(64) double u[CAP];
+            double top = -1e300;
+            for (int i = 0; i < n; i++) {
+                const Sample& s = sel[f][i];
+                F8 t = _mm512_setzero_pd();
+                for (int j = 0; j < 3; j++)
+                    for (int c = 0; c < W; c += 8) t += _mm512_load_pd(C[a.e[j]] + c) * wide(s.f[j] + c);
+                u[i] = _mm512_reduce_add_pd(t) + s.base + lam[a.i[0]] * s.corner[0] + lam[a.i[1]] * s.corner[1] + lam[a.i[2]] * s.corner[2];
+                top = max(top, u[i]);
+            }
+            double z = 0;
+#pragma omp simd reduction(+ : z)
+            for (int i = 0; i < n; i++) z += u[i] = exp(max(-700., (u[i] - top) / sig));
+            for (int i = 0; i < n; i++) {
+                const double w = u[i] / z;
+                if (w < 1e-12) continue;
+                const Sample& s = sel[f][i];
+                for (int j = 0; j < 3; j++) {
+                    dl[a.i[j]] += w * s.corner[j];
+                    double* q = GC[a.e[j]];
+                    for (int c = 0; c < W; c += 8) _mm512_store_pd(q + c, _mm512_load_pd(q + c) + _mm512_set1_pd(w) * wide(s.f[j] + c));
                 }
-                dl[a.i[(j + 1) % 3]] += tot;
-                dl[a.i[(j + 2) % 3]] += tot;
             }
+            val += top;
+            sum[f] = z;
         }
-        for (int e = 0; e < E; e++) {
-            for (int l = 0; l < L; l++) {
-                double z = 0;
-                const double *p = P[l], *w = g0[e];
-                for (int i = lo[e]; i <= hi[e]; i++) z += w[i] * p[i];
-                gr[e][l] = .5 * z;
-            }
-            double *d = dm[e], h[K + 3] = {}, s[K + 3] = {};
-            for (int i = lo[e]; i <= hi[e]; i++) {
-                double w = gs[e][i], y = g1[e][i];
-                if (w == 0 && y == 0) continue;
-                int k = hk[i] + 1;
-                d[0] += y;
-                d[1] += y * b1[i];
-                d[2] += y * b2[i];
-                d[3 + K] += w * tz[i];
-                d[4 + K] += w * tz[i] * tz[i];
-                h[k] += y * hw[i][0];
-                h[k + 1] += y * hw[i][1];
-                s[k] += w * hw[i][0];
-                s[k + 1] += w * hw[i][1];
-            }
-            for (int k = 0; k < K; k++) {
-                d[3 + k] = h[k + 1];
-                d[MC + k] = s[k + 1];
-            }
-        }
+        const F16 sharp = all(1 / sig);
         for (int e = 0; e < NE; e++) {
-            const auto& T = TN[e];
-            double u[NW];
-            for (int j = 0; j < NW; j++) u[j] = T[L][j];
+            const Distances& A = dist[type[e]];
+            const int a = window[e][0], b = window[e][1];
+            F16 u[4], w[4];
+            for (int h = 0; h < 4; h++) u[h] = _mm512_load_ps(base[e] + 16 * h);
             for (int l = 0; l < L; l++) {
-                double c = coef[E + e][l];
-                for (int j = 0; j < NW; j++) u[j] += c * T[l][j];
+                const F16 c = all(cn[e][l] - c0[e][l]);
+                u[0] = _mm512_fmadd_ps(c, _mm512_load_ps(A.few[l]), u[0]);
+                u[1] = _mm512_fmadd_ps(c, _mm512_load_ps(A.few[l] + 16), u[1]);
+                u[2] = _mm512_fmadd_ps(c, _mm512_loadu_ps(A.all[l] + a), u[2]);
+                u[3] = _mm512_fmadd_ps(c, _mm512_loadu_ps(A.all[l] + b), u[3]);
             }
-            val += softmax(u, NW, sig);
-            for (int l = 0; l < L; l++) {
-                double z = 0;
-                for (int j = 0; j < NW; j++) z += u[j] * T[l][j];
-                gr[E + e][l] = z;
-            }
+            const float top = _mm512_reduce_max_ps(_mm512_max_ps(_mm512_max_ps(u[0], u[1]), _mm512_max_ps(u[2], u[3])));
+            for (int h = 0; h < 4; h++) w[h] = exponential((u[h] - all(top)) * sharp);
+            const float z = _mm512_reduce_add_ps(w[0] + w[1] + w[2] + w[3]);
+            val += top0[e] + top;
+            sum[F + e] = z;
+            for (int h = 0; h < 4; h++) w[h] = w[h] * all(1 / z);
+            for (int l = 0; l < L; l++)
+                gn[e][l] = _mm512_reduce_add_ps(w[0] * _mm512_load_ps(A.few[l]) + w[1] * _mm512_load_ps(A.few[l] + 16) +
+                                                w[2] * _mm512_loadu_ps(A.all[l] + a) + w[3] * _mm512_loadu_ps(A.all[l] + b));
         }
-        for (int u = 0; u < DY; u++) {
-            double t = v[u] * scale[u];
-            g[u] = t;
-            val += .5 * t * t;
-        }
-        for (int e = 0; e < E + NE; e++) {
-            auto p = e < E ? G.edge[e] : G.other[e - E];
-            for (int l = 0; l < L; l++) {
-                double c = gr[e][l], *ga = &g[(l * N + p.i) * R], *gb = &g[(l * N + p.j) * R];
-                const double *ti = par.t[l][p.i], *tj = par.t[l][p.j];
-                for (int q = 0; q < R; q++) {
-                    ga[q] += c * tj[q];
-                    gb[q] += c * ti[q];
+        double entropy = 0;
+#pragma omp simd reduction(+ : entropy)
+        for (int i = 0; i < int(size(sum)); i++) entropy += log(sum[i]);
+        val += sig * entropy;
+
+        alignas(64) float Z[N * 32] = {}, t[32];
+        for (int l = 0; l < L; l++) {
+            for (int e = 0; e < E; e++) Z[at[e]] = Z[ta[e]] = GC[e][l];
+            for (int e = 0; e < NE; e++) Z[at[E + e]] = Z[ta[E + e]] = gn[e][l];
+            for (int c = first_column(l); c < first_column(l) + RANK[l]; c++) {
+                F16 a = _mm512_setzero_ps(), b = a;
+                for (int i = 0; i < N; i++) {
+                    const F16 k = all(Y[c][i]);
+                    a = _mm512_fmadd_ps(k, _mm512_load_ps(Z + 32 * i), a);
+                    b = _mm512_fmadd_ps(k, _mm512_load_ps(Z + 32 * i + 16), b);
                 }
+                _mm512_store_ps(t, a);
+                _mm512_store_ps(t + 16, b);
+                for (int i = 0; i < N; i++) g[c * N + i] = scale[c * N + i] * (Y[c][i] + t[i]);
             }
         }
-        for (int u = 0; u < DY; u++) g[u] *= scale[u];
         double s = 0;
-        for (int i = 0; i < N; i++) {
-            s += dl[i];
-            g[DY + i] = scale[DY + i] * dl[i];
-        }
+        for (int i = 0; i < N; i++) s += dl[i], g[DY + i] = scale[DY + i] * dl[i];
         g[DL] = scale[DL] * s;
-        for (int e = 0; e < E; e++)
-            for (int z = 0; z < NC; z++) {
-                int u = DM + NC * e + z;
-                g[u] = z < 3 + K && v[u] <= 0 && dm[e][z] > 0 ? 0 : scale[u] * dm[e][z];
-            }
+        for (int e = 0; e < E; e++) {
+            const int o = DM + NC * e;
+            for (int c = 0; c < NC; c++) g[o + c] = scale[o + c] * GC[e][16 + c];
+            for (int c = 0; c < NP; c++) g[o + c] = v[o + c] <= 0 && g[o + c] > 0 ? 0 : g[o + c];
+        }
         for (int b = 0; b < NB; b++) {
             double z = ref[b].free;
-            for (int e = 0; e < E + NE; e++) z -= 2 * ref[b].h[e] * gr[e][0];
+            for (int e = 0; e < E; e++) z -= 2 * ref[b].h[e] * GC[e][0];
+            for (int e = 0; e < NE; e++) z -= 2 * ref[b].h[E + e] * gn[e][0];
             g[DB + b] = v[DB + b] <= 0 && z > 0 ? 0 : scale[DB + b] * z;
         }
         if (prox > 0)
             for (int u = 0; u < D; u++) {
-                double t = v[u] - previous[u];
+                const double t = v[u] - previous[u];
                 val += prox * t * t;
                 g[u] += 2 * prox * t;
             }
         return val;
     }
 
-    static double dot(const array<float, D>& a, const Vec& b) {
-        double t = 0;
-        for (int i = 0; i < D; i++) t += double(a[i]) * b[i];
-        return t;
+    static double dot(const Low& a, const Low& b) {
+        F16 s = _mm512_setzero_ps(), t = s;
+        for (int i = 0; i < DP; i += 32) {
+            s = _mm512_fmadd_ps(_mm512_load_ps(a.v + i), _mm512_load_ps(b.v + i), s);
+            if (i + 16 < DP) t = _mm512_fmadd_ps(_mm512_load_ps(a.v + i + 16), _mm512_load_ps(b.v + i + 16), t);
+        }
+        return _mm512_reduce_add_ps(s + t);
+    }
+    static void add(Low& d, float c, const Low& s) {
+        for (int i = 0; i < DP; i++) d.v[i] += c * s.v[i];
     }
 
     // Limited-memory quasi-Newton steps. Prices of angles and ball weights stay nonnegative.
     void fit(double sig, int steps) {
-        Vec g, d, trial, gt;
+        static thread_local Vec g, trial, gt;
+        static thread_local Low d;
         int head = 0, used = 0;
         double unit = .002;
         previous = x;
+        centre();
         double v = eval(x, g, sig);
         for (int it = 0; it < steps; it++) {
-            d = g;
+            for (int k = 0; k < DP; k++) d.v[k] = g.v[k];
             for (int j = 0; j < used; j++) {
-                Step& h = hist[(head + MH - 1 - j) % MH];
+                Secant& h = hist[(head + MH - 1 - j) % MH];
                 h.alpha = h.rho * dot(h.s, d);
-                float a = -h.alpha;
-                for (int k = 0; k < D; k++) d[k] += a * h.y[k];
+                add(d, -h.alpha, h.y);
             }
-            for (int k = 0; k < D; k++) d[k] *= unit;
+            for (int k = 0; k < DP; k++) d.v[k] *= float(unit);
             for (int j = used - 1; j >= 0; j--) {
-                Step& h = hist[(head + MH - 1 - j) % MH];
-                float b = h.alpha - h.rho * dot(h.y, d);
-                for (int k = 0; k < D; k++) d[k] += b * h.s[k];
+                Secant& h = hist[(head + MH - 1 - j) % MH];
+                add(d, h.alpha - h.rho * dot(h.y, d), h.s);
             }
             double step = 1, w = 0;
             for (int search = 0; search < 10; search++) {
-                for (int k = 0; k < D; k++) trial[k] = x[k] - step * d[k];
+                for (int k = 0; k < DP; k++) trial.v[k] = x.v[k] - step * d.v[k];
                 for (int k = DM; k < DB; k += NC)
-                    for (int z = 0; z < 3 + K; z++) trial[k + z] = max(0., trial[k + z]);
+                    for (int c = 0; c < NP; c++) trial[k + c] = max(0., trial[k + c]);
                 for (int k = DB; k < D; k++) trial[k] = max(0., trial[k]);
                 w = eval(trial, gt, sig);
-                if (w <= v + 1e-11 || search == 9) break;
+                if (w <= v + 1e-9) break;
                 step *= .4;
             }
-            Step& h = hist[head];
+            Secant& h = hist[head];
             double den = 0, yy = 0;
-            for (int k = 0; k < D; k++) {
-                double a = trial[k] - x[k], b = gt[k] - g[k];
-                h.s[k] = a;
-                h.y[k] = b;
+            for (int k = 0; k < DP; k++) {
+                const double a = trial.v[k] - x.v[k], b = gt.v[k] - g.v[k];
+                h.s.v[k] = a;
+                h.y.v[k] = b;
                 den += a * b;
                 yy += b * b;
             }
@@ -718,9 +778,9 @@ struct Fine {
                 used = 0;
                 unit = .0002;
             }
-            x = trial;
+            swap(x, trial);
+            swap(g, gt);
             v = w;
-            g = gt;
         }
     }
 
@@ -728,24 +788,24 @@ struct Fine {
     vector<Spread> spread(double sig) {
         double w0[E] = {}, w1[E] = {}, w2[E] = {};
         unpack(x);
-        sides();
         for (int f = 0; f < F; f++) {
-            const Samples& S = sel[f];
-            double u[CAP];
-            values(f, u);
-            softmax(u, S.n, sig);
-            for (int j = 0; j < 3; j++)
-                for (int i = 0; i < S.n; i++) {
-                    int e = G.face[f].e[j];
-                    double z = H0 + DH * (S.k[j][i] + S.w[j][i]);
-                    w0[e] += u[i];
-                    w1[e] += u[i] * z;
-                    w2[e] += u[i] * z * z;
+            vector<double> u;
+            for (auto& s : sel[f]) u.push_back(exact(f, s.y));
+            const double top = *max_element(u.begin(), u.end());
+            double z = 0;
+            for (double& a : u) z += a = exp(max(-700., (a - top) / sig));
+            for (size_t i = 0; i < u.size(); i++)
+                for (int j = 0; j < 3; j++) {
+                    const int e = G.face[f].e[j];
+                    const double y = sel[f][i].y[j], w = u[i] / z;
+                    w0[e] += w;
+                    w1[e] += w * y;
+                    w2[e] += w * y * y;
                 }
         }
         vector<Spread> out;
         for (int e = 0; e < E; e++) {
-            double m = w1[e] / w0[e];
+            const double m = w1[e] / w0[e];
             out.push_back({m, sqrt(max(0., w2[e] / w0[e] - m * m)), e});
         }
         sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.sd > b.sd; });

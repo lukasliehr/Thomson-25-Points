@@ -1,6 +1,6 @@
 # Numerical guide to the remaining comparison
 
-**Nothing on this page is used in a proof.** Apart from the four integer-checked regions below, these are floating-point measurements that led to the search in this directory. They say which maps can be excluded by energy alone, how much room there is, and which stronger relaxations were tried.
+**Nothing on this page is used in a proof.** Apart from the four integer-checked regions below, these are floating-point measurements that led to the search in this directory. They say which maps can be excluded by energy alone, how much room there is, what limits the search now, and which stronger relaxations were tried.
 
 ## One funnel, two soft directions
 
@@ -33,7 +33,7 @@ The next table has the smallest $E-U$ found inside the domain of each triangulat
 | 2028 | .0136 | | 2463, 2449 | .0277, excluded with 423 and 491 regions |
 | 13002487 | .0138 | | 388 | .0293, excluded with 966 regions |
 
-**Thirteen of the 19 maps have margin at least .0105.** This is the range in which strict energy exclusion already succeeded. Maps 1922, 2047 and 13201257 have since been [excluded](README.md) with 218, 1,660 and 1,479 regions. On the other six the low energies occur inside the certified balls. There each region has to satisfy *either* $E>U$ *or* $\rho\le1$, and by the first table the relevant margin is again about .0116. Outside the balls of the 14 copies listed for a map the smallest $E-U$ found is .0116 on 60, .0147 on 59, .0200 on 1320, .0116 on 1911, .0273 on 57 and .0178 on 1921, so no copy appears to be missing from the lists.
+**Thirteen of the 19 maps have margin at least .0105.** This is the range in which strict energy exclusion already succeeded. Six of them have since been [excluded](README.md) with 218 to 2,072 regions, all by the energy alone. On the other six maps, 60, 59, 1320, 1911, 57 and 1921, the low energies occur inside the certified balls. There each region has to satisfy *either* $E>U$ *or* $\rho\le1$, and by the first table the relevant margin is again about .0116. Outside the balls of the 14 copies listed for a map the smallest $E-U$ found is .0116 on 60, .0147 on 59, .0200 on 1320, .0116 on 1911, .0273 on 57 and .0178 on 1921, so no copy appears to be missing from the lists.
 
 ## The regions containing the four references do close
 
@@ -48,35 +48,55 @@ This was the main doubt about the six central maps, where energy alone cannot fi
 
 Unlike the rest of this page, these four bounds were checked by the integer verifier of [the projection comparison](../lens/UNION.md). A bound at most one gives the candidate orbit for a minimizer in that region. **They are four single regions, not covers.** Nothing follows here about the other regions of these maps, in particular those at the edges of the balls. The mean width of the 69 edge intervals is still about .40 in these regions, down from .595.
 
-## Size of the search
+## What limits the search now
 
-**The number of regions depends mostly on how well the bound is converged before a region is cut.** With the earlier short fits, map 1922 took 918 regions. [The search here](search/search.py) converges each bound, tries several cuts through the spread of the relaxed optimum, and starts from the whole domain of the map. It closed the same map with 218 regions.
+**The number of regions depends mostly on how well the bound is converged before a region is cut.** With the earlier short fits, map 1922 took 918 regions. [The search here](search/search.py) converges each bound, tries several cuts through the spread of the relaxed optimum, and starts from the whole domain of the map. It closed the same map with 218 regions, and with 209 after the change of the optimiser described below.
 
-| Whole domain, no cut | 60 | 59 | 1911 | 1320 | 57 | 1921 | 1922 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Bound below $U$ by | .054 | .053 | .049 | .040 | .035 | .036 | .030 |
+| Whole domain, no cut | 60 | 59 | 1911 | 1912 | 2464 | 2450 | 1320 | 56 | 66 | 1921 | 57 | 2028 | 13002487 | 1922 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bound below $U$ by | .055 | .054 | .050 | .047 | .042 | .042 | .041 | .037 | .037 | .036 | .036 | .036 | .034 | .030 |
 
-Scores are now maxima refined off the grid. On the 218 regions they separated the five that the integer verifier rejected (at most .00019) from all others (at least .00025). The earlier sampled scores were too large by .0013 at the median and .0019 at worst.
+These bounds do not depend on the size of the balls, whose weights vanish on the whole domain. A cut gains about .004 while the gap is above .01. Below .005 it gains only .0007 to .0012 where the region touches the certified balls.
 
-**The six central maps are still far too large for this search.** A cut gains about .004 while the gap is above .01, but only .0007 to .0012 below .005, where the region touches the certified balls. Twelve regions chosen at random at depth 2 to 9 closed only 18 to 56 pieces each in about seven CPU minutes, at most one percent of the dyadic measure in the six runs that reported it. Map 60 alone would probably take several hundred thousand regions or more. At these rates an improvement $\delta$ of the bound near the balls divides the number of regions by about $2^{\delta/.0009}$, so small constant gains matter.
-
-| Change | Gain near the balls |
-|---|---|
-| Two-triangle inequalities, below | .0005 and .0007 on two open regions |
-| Balls in the 300 inner products from [the local theorem](../arcglobal/ENTRY.md#ball-and-tube-comparisons) in addition to the projection balls | .0004 on one open region |
-| Certified radius .38 in place of .35 in the local proof | estimated .002 where the ball weights are near .1 |
-| Automorphisms: order 3 on 1320 and 57, order 2 on 59 and 1911 | at most a factor equal to the order |
-
-For the third line, the centred matrix comparison of the local proof at the candidate still verifies at radius .37 and .38. At .39 the proposal stalls at a negative eigenvalue. The cover of the weak plane has not been attempted at a larger radius.
-
-Larger balls would change the picture. The next table multiplies all cutoffs $\tau_P$ by a factor and gives the converged gap to a leaf goal of .0023 above $U$.
+**Larger balls.** All cutoffs $\tau_P$ were multiplied by a factor. The first table has converged gaps to a leaf goal of .0023 above $U$.
 
 | Factor | 1 | 2 | 3 | 4 |
 |---|---:|---:|---:|---:|
 | Three starting regions of map 60 | .027, .025, .022 | .026, .024, .021 | .022, .020, .019 | .012, .008, .012 |
 | Edges within .1 of the candidate | .027 | .021 | .002 | closed |
 
-With factor 3 or 4 a growth model fitted to the first levels predicts about 4,000 regions for the whole of map 60. This would leave a local problem in balls of joint radius .6 to .7, beyond the reach of the expansion used in the local proof.
+The second one has the part of the dyadic measure that the previous optimiser closed in 600 processor seconds on random regions of depth 4 and 5. Over all regions tried, factor 2.48 in place of 1.6 divided the projected number of regions by about 8, in single cases by 2 to 40.
+
+| Region | 60_0001 | 59_00001 | 1911_00001 | 1320_00001 |
+|---|---:|---:|---:|---:|
+| Factor 1.6 | .0001 | .0007 | .0017 | .0003 |
+| Factor 2.48 | .0020 | .0027 | .0156 | .0034 |
+
+The [unfinished proof in wide/](../wide/README.md) gives factor 1.92, and its planned second step 2.2. The [estimates for each map](README.md#searching-the-remaining-maps) use 1.92.
+
+**The optimiser.** It minimizes a function of 4,041 variables by about a thousand quasi-Newton steps for each bound. A step now takes .16 ms instead of 2.1 ms on a busy machine, and locating all maxima 2 to 3 ms instead of 80 to 110 ms. The gain comes from three facts about fitted solutions. The factors of the 13 harmonic matrices have numerical ranks of about 18, 9, 6, 7, 7, 4 and at most two after that, so 81 of 312 columns suffice. A face has only four or five local maxima, so the smoothed maximum over a face needs few samples. Values on nonedges can be computed relative to the start of a fit, which permits single precision. On 130 stored regions the scores of the two versions agree within .00012. Of 5,147 regions of maps 66, 70, 73 and 2462 with a score above the goal .00035, the integer verifier rejected four.
+
+**The integer verifier is now the slowest part**, with 7 to 12 processor seconds for a region against two or three for the search. The following design should need well below .1 seconds. It has not been written.
+
+1. Divide the range of a side at .60, .65, …, 1.15 and at .83. On the resulting pieces every spline is a polynomial, so on a product of three pieces the function $f=\sum_j q_j(y_j)+\mu_j(y_j)s_j(y)$ of a face is smooth.
+2. For a box with centre $c$ and half-widths $h$ inside such a product,
+$$
+ \max f\le f(c)+\sum_j|\partial_jf(c)|h_j+\sum_j\tfrac12(H_{jj})_+h_j^2+\sum_{i<j}|H_{ij}|h_ih_j ,
+$$
+where $H$ has bounds for the second derivatives of $f$ on the product. The second derivatives of the signed angles can be bounded once for all regions. The first ones are in [bounds.h](../cells/bounds.h).
+3. The domain is $\varrho(y)\ge0$ with $\varrho=4bc-(b+c-a)^2-abc/.607^2$ in the squared sides $a,b,c$. On a box that meets the boundary replace $f$ by $f+\theta\varrho$ with a suitable $\theta\ge0$. Without this a maximum on the boundary needs a very large number of boxes.
+4. Treat nonedges in the same way in one variable.
+5. Process eight boxes at a time in double precision with one a-priori error bound, and compile without fast math. The Legendre polynomials are needed only at a fixed finite set of points and can come from the existing integer arithmetic. Compare all bounds on the published maps with [the integer verifier](../lens/price.cpp).
+
+**Storage.** A region takes 6.5 kB in localID.xz. A million regions would take 6.5 GB. The new optimiser uses only 4,065 of the 9,826 stored numbers. With a fast verifier one can also store the cuts alone and let the checker repeat the fits.
+
+**Smaller factors.** A step of .001 in the bound near the balls changes the number of regions by about a factor of two.
+
+| Change | Gain near the balls |
+|---|---|
+| Two-triangle inequalities, below | .0005 and .0007 on two open regions |
+| Balls in the 300 inner products from [the local theorem](../arcglobal/ENTRY.md#ball-and-tube-comparisons) in addition to the projection balls | .0004 on one open region |
+| Automorphisms: order 3 on 1320 and 57, order 2 on 59 and 1911 | at most a factor equal to the order |
 
 ## A stronger inequality from exact angle closure
 
@@ -93,7 +113,7 @@ The continuous checks still have one or three variables. There is one additional
 | Without the quadratic forms | .0158 | .0252 | .0429 | .0557 |
 | With them | .0104 | **.0142** | .0371 | .0527 |
 
-The forms are large away from their centre, so they help **only in narrow regions**. Used only as a finishing step with the harmonic factors fixed, it gained .003 to .006 on open regions of map 1921 and took 30 to 60 seconds on a busy machine, about the cost of splitting. The search here does not use it. A faster joint fit could make it worthwhile, and it would need its own directed verifier.
+The forms are large away from their centre, so they help **only in narrow regions**. Used only as a finishing step with the harmonic factors fixed, it gained .003 to .006 on open regions of map 1921 and took 30 to 60 seconds on a busy machine, about the cost of splitting. On five open regions of map 1912 the same step had not converged after 35 to 50 seconds, and its estimated gain was only .0008 to .0024. The search here does not use it.
 
 ## Two triangles with a common edge
 
@@ -120,6 +140,8 @@ With the closure term and 12 soft coordinates confined to $\pm.02$, the certifie
 
 ## Ideas that did not help
 
+* **Reusing a certificate on another region.** None of about 150 pairs of neighbouring regions could share one.
+* **Other quadratic forms in place of the projection error.** Weighting the 300 products differently, for example by the Hessian, does not separate the relaxed solutions from the balls. Their deviation from a reference is close to a real tangent displacement.
 * **Removing outer parts of the edge intervals on which the current parameters already pass.** This cannot improve a converged bound on the region itself, since the relaxed optimum gives those parts no weight. The same fits with and without the cuts gave the same scores.
 * **Convexity across the valley.** In the metric of the Hessian at a reference, the transverse Hessian loses positivity between distance .1 and .2, where $E-U$ is only .004 to .024.
 * **Rigidity.** To first order $s_P\le3.5\sum_e(t_e-c_e)^2$ over the 69 edges at each reference. The relaxed solutions of six open regions satisfy this.
