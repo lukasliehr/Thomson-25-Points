@@ -38,6 +38,7 @@ PY
 python -B rigorous/check.py --tally
 python -B remaining/check.py --tally
 python -B refined/check.py --tally
+python -B closing/check.py --tally
 python -B net/triangles.py
 python -B lens/filter.py
 python -B lens/union.py --inspect

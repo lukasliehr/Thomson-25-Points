@@ -1,6 +1,6 @@
 # From 25 to 19 possible triangulations
 
-Every triangulation of the convex hull of a minimizing 25-point Thomson configuration is isomorphic, allowing a common reversal of cyclic orders, to one of the [19 labelled words](left.txt). There are 12 with degrees five and six only, five with one seven and two with one four. This is a necessary list. It does not assert that every word admits a minimizing realization.
+Every triangulation of the convex hull of a minimizing 25-point Thomson configuration is isomorphic, allowing a common reversal of cyclic orders, to one of the [19 labelled words](left.txt). There are 12 with degrees five and six only, five with one seven and two with one four. This is a necessary list. It does not assert that every word admits a minimizing realization. [Three of these words](../closing/README.md) have since been excluded.
 
 The [common frame](FRAME.md) uses 62 fixed edges and just seven binary diagonal choices. Each triangulation is at most three such choices from the template. There is also a separate comparison to four possible reference words. Every one of the other 15 words reaches **59, 60, 73 or 1912 by one flip**. The frame checker finds such a flip for each word, including its link-order isomorphism. It uses no geometric claim about a continuous path between triangulations.
 

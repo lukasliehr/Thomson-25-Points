@@ -31,6 +31,7 @@ python -B remaining/check.py --jobs "$jobs"
 python -B remaining/shape.py
 bash compact/analytic.sh "$jobs"
 bash refined/replay.sh "$jobs"
+python -B closing/check.py --jobs "$jobs"
 python -B globalplus/counts.py --jobs "$((jobs<16 ? jobs : 16))"
 python -B single/check.py
 python -B single/cross.py
