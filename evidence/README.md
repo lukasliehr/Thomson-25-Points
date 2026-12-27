@@ -2,9 +2,16 @@
 
 These are transcripts of runs on Worldstream. The proof checkers use the source data in the linked modules. They do not read these transcripts as certificates.
 
-## Current proof inputs and run records
+## Complete proof
 
-The [research handoff](../HANDOFF.md) describes the partial result and replay commands. The exact energy floor comes from [rigorous/lower.csv](../rigorous/lower.csv). The [remaining regions](../lens/open.jsonl.xz) come from a separate projection calculation.
+The [complete run](completeClean.log) checks the fresh census through
+the final zero-word remainder in the standalone package. See
+[the archive digest and timing](../WORLDSTREAM.md#complete-standalone-replay),
+[the proof](../finish/README.md) and [the final ledger](../finish/ledger.csv).
+
+## Earlier research checkpoints
+
+The [research handoff](../HANDOFF.md) describes the replay commands. The earlier energy floor comes from [rigorous/lower.csv](../rigorous/lower.csv). The [intermediate regions](../lens/open.jsonl.xz) come from a separate projection calculation.
 
 | Transcript | What the run checked |
 |---|---|

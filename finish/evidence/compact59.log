@@ -1,0 +1,24 @@
+Face circumradius in thousandths 584
+Prepared 64 regions, 0 full-precision, bytes 624804 minimum 1072299881374543
+Prepared 512 regions, 0 full-precision, bytes 5015920 minimum 1072299881374543
+Prepared 1024 regions, 0 full-precision, bytes 10080696 minimum 1072299874408817
+Prepared 1536 regions, 0 full-precision, bytes 15145688 minimum 1072299872614034
+Prepared 2048 regions, 1 full-precision, bytes 20312560 minimum 1072299863134917
+Prepared 2560 regions, 1 full-precision, bytes 25411084 minimum 1072299863134917
+Prepared 3072 regions, 1 full-precision, bytes 30469004 minimum 1072299863134917
+Prepared 3584 regions, 1 full-precision, bytes 35666368 minimum 1072299863134917
+Prepared 4096 regions, 1 full-precision, bytes 40755736 minimum 1072299861325524
+Prepared 4608 regions, 1 full-precision, bytes 45843228 minimum 1072299860109221
+Prepared 5120 regions, 1 full-precision, bytes 50976912 minimum 1072299860109221
+Prepared 5632 regions, 1 full-precision, bytes 56035664 minimum 1072299860109221
+Prepared 6144 regions, 1 full-precision, bytes 61160904 minimum 1072299860109221
+Prepared 6656 regions, 1 full-precision, bytes 66232704 minimum 1072299860109221
+Prepared 7168 regions, 1 full-precision, bytes 71293212 minimum 1072299860109221
+Prepared 7680 regions, 1 full-precision, bytes 76430252 minimum 1072299860109221
+Prepared 8192 regions, 1 full-precision, bytes 81532704 minimum 1072299860109221
+Prepared 8704 regions, 2 full-precision, bytes 86665164 minimum 1072299860109221
+Pack 59 8755 2 1072299860109221 87208121
+
+real	1m56.622s
+user	10m42.080s
+sys	0m5.598s

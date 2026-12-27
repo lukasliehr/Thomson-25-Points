@@ -2,8 +2,8 @@
 
 python -B wide/regions.py --jobs N [--map ID]
 
-A cover here excludes its map only together with the theorem in README.md, which is not completely proved yet. When it is, the
-covers can move to closing/ and the cutoffs into its checker.
+This replays the original larger-radius test after bridge/cover/check.py.
+For the stronger exclusion independent of these radii see bridge/map66/check.py.
 """
 
 import argparse

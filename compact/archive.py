@@ -5,6 +5,8 @@ import argparse, hashlib, subprocess, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_FOLDERS = {
+    "bridge",
+    "finish",
     "evidence",
     "patterns",
     "forces",

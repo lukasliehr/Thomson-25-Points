@@ -39,9 +39,17 @@ python -B rigorous/check.py --tally
 python -B remaining/check.py --tally
 python -B refined/check.py --tally
 python -B closing/check.py --tally
+python -B bridge/map66/check.py --inspect --original
+python -B bridge/fours/verify.py --inspect
+python -B bridge/hulls.py
+python -B bridge/fours/frames.py
+python -B bridge/frontier.py
+python -B finish/check.py --inspect
+python -B finish/hulls.py
+python -B finish/frontier.py
 python -B net/triangles.py
 python -B lens/filter.py
 python -B lens/union.py --inspect
 python -B lens/leaf.py 60_1010100011 --matching 0
 echo 'Handoff checks passed. Only one projection leaf was numerically replayed here.'
-echo 'Full replay instructions are in HANDOFF.md. Global optimality remains open.'
+echo 'Use finish/direct.sh with a new scratch path for full verification of global optimality.'

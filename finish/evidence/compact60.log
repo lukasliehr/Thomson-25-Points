@@ -1,0 +1,43 @@
+Face circumradius in thousandths 584
+Prepared 64 regions, 0 full-precision, bytes 638632 minimum 1072299894355086
+Prepared 512 regions, 0 full-precision, bytes 5092792 minimum 1072299882049404
+Prepared 1024 regions, 0 full-precision, bytes 10195980 minimum 1072299868621577
+Prepared 1536 regions, 0 full-precision, bytes 15296908 minimum 1072299868621577
+Prepared 2048 regions, 0 full-precision, bytes 20359304 minimum 1072299868621577
+Prepared 2560 regions, 0 full-precision, bytes 25502012 minimum 1072299868621577
+Prepared 3072 regions, 0 full-precision, bytes 30643616 minimum 1072299864840516
+Prepared 3584 regions, 0 full-precision, bytes 35787668 minimum 1072299864840516
+Prepared 4096 regions, 0 full-precision, bytes 40934144 minimum 1072299864840516
+Prepared 4608 regions, 0 full-precision, bytes 46026740 minimum 1072299864840516
+Prepared 5120 regions, 0 full-precision, bytes 51163804 minimum 1072299863050869
+Prepared 5632 regions, 2 full-precision, bytes 56429052 minimum 1072299863050869
+Prepared 6144 regions, 2 full-precision, bytes 61522500 minimum 1072299863050869
+Prepared 6656 regions, 3 full-precision, bytes 66690192 minimum 1072299863050869
+Prepared 7168 regions, 3 full-precision, bytes 71921484 minimum 1072299861819313
+Prepared 7680 regions, 3 full-precision, bytes 77134032 minimum 1072299861819313
+Prepared 8192 regions, 3 full-precision, bytes 82249828 minimum 1072299861819313
+Prepared 8704 regions, 3 full-precision, bytes 87370116 minimum 1072299859956018
+Prepared 9216 regions, 3 full-precision, bytes 92575352 minimum 1072299859956018
+Prepared 9728 regions, 3 full-precision, bytes 97656592 minimum 1072299859956018
+Prepared 10240 regions, 3 full-precision, bytes 102761804 minimum 1072299859956018
+Prepared 10752 regions, 3 full-precision, bytes 107867032 minimum 1072299859956018
+Prepared 11264 regions, 3 full-precision, bytes 112956000 minimum 1072299859956018
+Prepared 11776 regions, 3 full-precision, bytes 118102016 minimum 1072299859956018
+Prepared 12288 regions, 3 full-precision, bytes 123197296 minimum 1072299859956018
+Prepared 12800 regions, 3 full-precision, bytes 128208896 minimum 1072299859956018
+Prepared 13312 regions, 3 full-precision, bytes 133290760 minimum 1072299859956018
+Prepared 13824 regions, 3 full-precision, bytes 138404184 minimum 1072299859956018
+Prepared 14336 regions, 3 full-precision, bytes 143527100 minimum 1072299859956018
+Prepared 14848 regions, 3 full-precision, bytes 148643500 minimum 1072299859956018
+Prepared 15360 regions, 3 full-precision, bytes 153668672 minimum 1072299859956018
+Prepared 15872 regions, 3 full-precision, bytes 158792280 minimum 1072299859956018
+Prepared 16384 regions, 3 full-precision, bytes 163858756 minimum 1072299859956018
+Prepared 16896 regions, 3 full-precision, bytes 168974668 minimum 1072299859956018
+Prepared 17408 regions, 3 full-precision, bytes 174024776 minimum 1072299859956018
+Prepared 17920 regions, 3 full-precision, bytes 179109044 minimum 1072299859956018
+Prepared 18432 regions, 3 full-precision, bytes 184198256 minimum 1072299859956018
+Pack 60 18629 3 1072299859956018 186245107
+
+real	1m58.892s
+user	25m43.785s
+sys	0m13.516s

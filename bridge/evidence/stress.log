@@ -1,0 +1,29 @@
+faces 5 visits 216797
+faces 10 visits 479622
+faces 15 visits 780149
+faces 20 visits 1073204
+faces 25 visits 1345783
+faces 30 visits 1586798
+faces 35 visits 1887627
+faces 40 visits 2112982
+faces 45 visits 2384839
+faces 5 visits 214849
+faces 10 visits 443452
+faces 15 visits 725209
+faces 20 visits 1010788
+faces 25 visits 1288087
+faces 30 visits 1563268
+faces 35 visits 1917871
+faces 40 visits 2168148
+faces 45 visits 2423027
+Map 59, r(0,1) >= 885/1000, 2427916 boxes, rounding loss 499/2^42
+Energy >= 1072302486000096/2^42. Margin 0.0005971288.
+Fixed witness score without the new terms <= 1072180641297808/2^42.
+The automorphism carries the restriction to (20, 24)
+Map 60, r(0,1) >= 880/1000, 2473240 boxes, rounding loss 433/2^42
+Energy >= 1072304399929327/2^42. Margin 0.0010323059.
+Fixed witness score without the new terms <= 1072220310960345/2^42.
+
+real	1m10.126s
+user	1m9.328s
+sys	0m0.708s

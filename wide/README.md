@@ -1,25 +1,25 @@
 # Larger neighborhoods from quartic bounds in seven weak coordinates
 
-**Unfinished. Nothing in this directory may be used in a proof yet.** The statement below needs eight shells. Six are complete. A quick cover of the other two leaves some open spots.
+**All eight shells are complete with [the additional comparisons](../bridge/cover/README.md).** The table distinguishes the two outer cases where the original proposals alone left gaps.
 
 | Reference | Shell of \(\|z\|\) | Remainder bounds | Matrix certificates | Cover |
 |---:|---|---|---:|---|
-| 0, candidate | .344 to .420 | proved | 28 | complete |
-| 0 | .420 to .490 | proved | 59 | **41 open spots** |
-| 1, saddle 9050 | .344 to .420 | proved | 9 | complete |
-| 1 | .420 to .490 | proved | 69 | **39 open spots** |
-| 429 | .330 to .402 | proved | 2 | complete |
+| 0, candidate | .3444/1.00001 to .420 | proved | 28 | complete |
+| 0 | .420 to .490 | proved, plus seven alternatives | 30 | complete with [reflection and new quartics](../bridge/cover/README.md) |
+| 1, saddle 9050 | .3444/1.00001 to .420 | proved | 9 | complete |
+| 1 | .420 to .490 | proved | 28 | complete with [the row bound](../bridge/cover/README.md) |
+| 429 | .32964/1.00001 to .402 | proved | 2 | complete |
 | 429 | .402 to .469 | proved | 16 | complete |
-| 6066 | .330 to .402 | proved | 2 | complete |
+| 6066 | .32964/1.00001 to .402 | proved | 2 | complete |
 | 6066 | .402 to .469 | proved | 6 | complete |
 
-The program [cover.cpp](cover.cpp) starts from 16,384 equal boxes. An open spot is one of them in which it meets a box that it cannot finish above the smallest half-width, .0018 of the outer radius. The six complete covers passed [check.py](check.py) with the stored files. The next steps are in [the last section](#6-finishing-the-proof).
+The original [cover.cpp](cover.cpp) applies unchanged to six shells. The original quick test on the other two had 41 and 39 unfinished top-level boxes. Their full verification uses [the folded cover](../bridge/cover/cover.cpp).
 
-## The intended statement
+## Statement
 
 Let \(X\) be 25 distinct unit vectors stationary for the unordered Coulomb energy \(E\), with \(E(X)\le E(P_0)\), where \(P_0\) is the [rational feasible candidate](../local/README.md). Every global minimizer meets these hypotheses. Use the same [four labeled reference tuples](../tube/centers.py) as [the annulus proof](../arcglobal/README.md).
 
-Once the covers are complete, the following holds. **If any matching and orthogonal transformation puts \(X\) in one of these closed balls, \(X\) belongs to the candidate orbit.** The distance is the Frobenius norm of the entire displacement.
+**If any matching and orthogonal transformation puts \(X\) in one of these closed balls, \(X\) belongs to the candidate orbit.** The distance is the Frobenius norm of the entire displacement.
 
 | Reference | Largest \(\|z\|\) | Radius | Radius in [the annulus proof](../arcglobal/README.md) | Cutoff for \(\|J_PX\|_F^2\) | Cutoff there |
 |---:|---:|---:|---:|---:|---:|
@@ -39,12 +39,10 @@ The annulus proof compares the energy with quadratic functions at many centers a
 
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-python -B wide/check.py --label 6066 --part certificates --jobs 8   # two complete shells, about a minute
-python -B wide/check.py --label 0 --shell 0 --jobs 8                 # one shell with its remainder bounds
-python -B wide/entry.py                                              # radii to cutoffs
+python -B bridge/cover/check.py --jobs 12
 ~~~
 
-The matrix certificates and the cover of a shell take between a quarter of a minute and a few minutes. The 300 remainder bounds of a shell take 2 to 6 processor hours. A run without options stops at the first open shell.
+[The complete driver](../bridge/cover/check.py) runs the remainder bounds, all matrix and cover checks and the polar conversions. The original [check.py](check.py) remains available for individual components. By itself it omits the supplementary comparisons.
 
 ## 1. Selecting a chart
 
@@ -132,21 +130,11 @@ It remains to show that at every point \(w\) of a shell that can occur one of th
 
 This excludes every selected chart for a different orbit. The conclusion at a saddle reference allows the candidate orbit. No symmetry of \(X\), triangulation or combinatorial enumeration is assumed.
 
-## 6. Finishing the proof
+## 6. Completing the outer shells
 
-[search/certificates.py](search/certificates.py) continues from the stored certificates of a shell. It adds certificates for the boxes that a quick cover leaves open, until the complete cover is accepted.
+The [supplement](../bridge/cover/README.md) proves the two outer cases using reflected polynomials, Schur complements, a sharper use of the product in Section 1 and seven alternate pair majorants. The labels, distances and cutoffs in the original comparison are unchanged. The searches with `--wide` in [closing/search](../closing/search/search.py) use these cutoffs. The original [local66.xz](local66.xz) serves as the base for a [strict energy exclusion](../bridge/map66/README.md) that works independently of these neighborhoods.
 
-~~~sh
-export LAPACK_FLAGS="-lopenblas"   # or the flags of another LAPACK, with one thread for each process
-python -B wide/search/certificates.py 1 1 WORK/1_1 --start wide/certificates/1_1.xz --jobs 8 --hours 6
-python -B wide/search/certificates.py 0 1 WORK/0_1 --start wide/certificates/0_1.xz --jobs 8 --hours 6
-~~~
-
-Copy the resulting certificates.xz over the stored file and run the checker. In this way the last shell of 429 was completed within a quarter of an hour on 14 idle processors, starting with two open spots. The open spots of the other two lie at \(.33<\|w\|<.48\), and at 60 of the 80 centres an inequality (2) already excludes \(s=0\). Few of the random sample points of the search fall there, so the boxes from the cover are essential. After that:
-
-1. Change this page and [the local entry theorem](../arcglobal/ENTRY.md) and add the directory to the replay.
-2. Move [local66.xz](local66.xz) to [closing/](../closing/README.md) and let its checker use the cutoffs of [entry.py](entry.py). The cover passes the integer verifier with these cutoffs (`python -B wide/regions.py --jobs 8`, 1,454 regions, largest normalized bound .8859). Only 21 regions need them.
-3. The searches with the flag `--wide` in [closing/search/](../closing/search/search.py) already use these cutoffs.
+The [original search](search/certificates.py) can still generate new matrix proposals for experiments. Retain the stored archives and their indexing for replay.
 
 **A further step to \(\|z\|\le.525\)** would start from the new radii with its own windows. It would give radius about .508 and cutoffs 2.2 times those of the annulus proof. At 429 a first set of 91 certificates left .007 of the sample points uncovered. At the candidate 87 certificates left .03, mostly at \(\|w\|<.476\) with large \(s\). There a division by the stiff energy \(t=\sum_k m_ks_k^2\) with the Hessian eigenvalues \(m_k\) should help. In tests at \(\|z\|\le.60\) one certificate excluded 96 percent of the sample for \(t\le.4\) and 39 percent for \(t\ge1\).
 

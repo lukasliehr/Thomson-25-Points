@@ -1,5 +1,45 @@
 # Worldstream replay
 
+## Complete standalone replay
+
+On 27 December 2026 the [complete transcript](evidence/completeClean.log)
+recorded a successful run of the [direct proof](finish/direct.sh) in
+a new extraction on Worldstream. The standalone ZIP was 1,238,955,320
+bytes. Its SHA-256 digest was
+
+~~~text
+74469f2d7d2abb1d542269f0e533f2722df00f0f546a8ae57f30eef16e3eb52c  Thomson25-CAP.zip
+~~~
+
+The timed command checked the source manifest, produced the ZIP using
+the previously [checked smaller matrix archives](bridge/evidence/packed.log),
+extracted it, checked all 558 packaged inputs, inspected the final
+partition and ran the driver in the extracted directory with a fresh
+scratch path. Both project environment overrides were unset before
+replay. The environment retained the installed compiler and Python
+packages. All children inherited an idle scheduling policy and a
+16-CPU affinity mask. BLAS and OpenMP were limited to one thread per
+process. Total elapsed time was **32 min 26.141 s**, with 330 min
+39.258 s of user CPU time. The time excludes discovery and the initial
+creation of the two smaller matrix archives.
+
+| Verified stage | Result |
+|---|---|
+| Regenerated census | 513 matching parts, 345,352,840 scored triangulations |
+| Universal and subsequent graph filters | All 1,038 input words reproduced in order |
+| Entry arguments | Both direct radial intervals closed for all four labels |
+| Earlier exclusions | 1,027 words on 29,071 terminal regions |
+| Eleven final words | 59,362 terminal regions, no surviving word for a different orbit |
+
+The last line of the complete driver requires an empty remainder.
+Intermediate messages about partial results are scoped to their
+individual stages. The mathematical arguments in the linked modules,
+the completeness of the bundled plantri generator and its splitting,
+and the documented arithmetic assumptions are part of the proof.
+Reproducibility on this host does not replace independent review.
+
+## Earlier runs
+
 The reference runs on Worldstream used GCC 13.3 and CPython 3.12.3, with NumPy 2.5.5 and python-flint 0.9.0. Use the [replay instructions](README.md) from the repository root in an activated environment. A new scratch directory is required for a fresh enumeration. The host-specific environment, build products, intermediate numerical fits and work logs are separate from the proof files.
 
 ## What was rerun through the 69-map checkpoint

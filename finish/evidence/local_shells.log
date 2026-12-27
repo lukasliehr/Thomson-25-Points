@@ -1,0 +1,57 @@
+Signed-tail intervals 514
+Label 0 Gram tests 42 planar leaves 763 CPU seconds 25.15
+Label 1 Gram tests 30 planar leaves 803 CPU seconds 18.38
+Label 429 Gram tests 31 planar leaves 671 CPU seconds 18.89
+Label 6066 Gram tests 19 planar leaves 644 CPU seconds 11.97
+Verified radii in ten-thousandths {0: 2333, 1: 2333, 429: 2205, 6066: 2382}
+Gram 0 ball radius 0.6714334098528937 larger radius 0.81
+Gram 1 ball radius 0.6714334098528937 larger radius 0.81
+Gram 429 ball radius 0.6347064779447023 larger radius 0.671
+Gram 6066 ball radius 0.6854877195997834 larger radius 0.741
+Gram tube [0, 1, 429, 6066] 250 / 1000
+Gram tube [0, 1] 604 / 1000
+Gram tube [0, 429] 494 / 1000
+Gram tube [0, 6066] 458 / 1000
+Gram tube [1, 429] 259 / 1000
+Gram tube [1, 6066] 433 / 1000
+Gram tube [429, 6066] 525 / 1000
+Ambient tube [0, 1, 429, 6066] 84 / 1000
+Ambient tube [0, 1] 209 / 1000
+Affine (0,) 505 / 10000
+Affine (1,) 505 / 10000
+Affine (429,) 450 / 10000
+Affine (6066,) 535 / 10000
+Affine (0, 1) 406 / 10000
+Affine (0, 429) 264 / 10000
+Affine (429, 6066) 305 / 10000
+Signed sectors 133 Bernstein leaves 11416
+Label 0 matrices 31 planar leaves 597 {'nearest': 78, 'energy': 262, 'shift': 250, 'cone': 7} CPU seconds 51.37
+Label 1 matrices 33 planar leaves 835 {'nearest': 115, 'energy': 442, 'shift': 253, 'cone': 25} CPU seconds 56.03
+Label 429 matrices 29 planar leaves 609 {'nearest': 101, 'energy': 320, 'shift': 173, 'cone': 15} CPU seconds 55.72
+Label 6066 matrices 23 planar leaves 569 {'nearest': 103, 'shift': 195, 'energy': 258, 'cone': 13} CPU seconds 41.74
+Verified radii [(0, 0.3444), (1, 0.3444), (429, 0.32964), (6066, 0.32964)]
+Affine 0 11355 / 100000
+Affine 1 11356 / 100000
+Affine 429 10400 / 100000
+Affine 6066 10449 / 100000
+Affine midpoint 10360 / 100000
+Affine mean 7055 / 100000
+Gram 0 0.9895550166814755
+Gram 1 0.9895550166814755
+Gram 429 0.9472014098575152
+Gram 6066 0.9482333238021455
+Gram tetrahedron .750, candidate segment .945
+Ambient tetrahedron .261, candidate segment .329
+label 0 verified action (-1, -1, -1, 1, -1, 1, 1)
+label 0 300 pair lower bounds, 12247548 boxes, 42.7 seconds
+label 1 verified action (-1, -1, 1, -1, 1, -1, -1)
+label 1 300 pair lower bounds, 12430694 boxes, 40.7 seconds
+label 429 verified action (-1, -1, 1, 1, -1, 1, 1)
+label 429 300 pair lower bounds, 12367724 boxes, 34.6 seconds
+label 6066 verified action C3
+label 6066 300 pair lower bounds, 11991228 boxes, 32.5 seconds
+No matrix or weak cover checks in this command.
+
+real	7m21.227s
+user	7m1.379s
+sys	0m19.769s

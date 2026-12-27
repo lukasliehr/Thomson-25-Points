@@ -11,7 +11,7 @@
 | 2462 | high | [local2462.xz](local2462.xz) | 821 | normalized projection error below $-12.9033$ |
 | 13201257 | mixed | [extra13201257.xz](extra13201257.xz) | 1,479 | 1072302768314902 / $2^{42}$ |
 
-Map 66 has a complete cover as well, but 21 of its 1,454 regions need [larger balls](../wide/README.md) that are not proved yet. It stays on the list.
+The [next stage](../bridge/map66/README.md) replaces 29 certificates on map 66. It excludes the map by energy on its original 1,454 regions, including the 21 that previously needed larger neighborhoods. A further [degree-four exclusion](../bridge/fours/README.md) leaves [eleven words](../bridge/left.txt).
 
 ## What is checked
 
@@ -36,7 +36,7 @@ The maps can be verified at the same time. The integer verifier takes 7 to 12 pr
 
 ~~~sh
 python -B closing/search/search.py WORK 2028 13002487 --jobs 12           # certified balls
-python -B closing/search/search.py WORK 1912 --jobs 12 --wide             # larger balls of wide/, not yet proved
+python -B closing/search/search.py WORK 1912 --jobs 12 --wide             # larger balls verified by bridge/cover/
 python -B closing/search/probe.py WORK 59 60 --jobs 12 --hours 1 --wide   # estimate the number of regions
 ~~~
 

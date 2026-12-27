@@ -1,0 +1,7 @@
+/home/lukas/N25/astra-20261226/engine/vendor/plantri.c: OK
+table1.json 165 face types 461728 accepted boxes
+table2.json 165 face types 449014 accepted boxes
+
+real	1m16.069s
+user	1m15.517s
+sys	0m0.529s

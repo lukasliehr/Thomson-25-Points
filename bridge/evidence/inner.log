@@ -1,0 +1,23 @@
+Label 0 shell 0
+28 matrices boxes 3295544 outside 118050 lines 248243 covered 1289671 open 0
+Elapsed 27.9 seconds
+Label 1 shell 0
+9 matrices boxes 2321050 outside 93115 lines 140200 covered 935402 open 0
+Elapsed 7.1 seconds
+Label 429 shell 0
+2 matrices boxes 1253642 outside 54555 lines 100072 covered 480386 open 0
+Elapsed 3.4 seconds
+Label 429 shell 1
+16 matrices boxes 7813964 outside 222740 lines 340283 covered 3352151 open 0
+Elapsed 23.6 seconds
+Label 6066 shell 0
+2 matrices boxes 1498346 outside 62897 lines 133458 covered 561010 open 0
+Elapsed 3.5 seconds
+Label 6066 shell 1
+6 matrices boxes 4847172 outside 221355 lines 331944 covered 1878479 open 0
+Elapsed 9.5 seconds
+Partial check only.
+
+real	1m23.244s
+user	2m41.839s
+sys	0m6.572s

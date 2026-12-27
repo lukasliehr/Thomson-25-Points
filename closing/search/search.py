@@ -4,7 +4,7 @@ Every region has to satisfy E > U or have normalized squared projection error at
 candidate orbit by the local theorem. The search starts from the whole domain of a map. All state is in the work directory, so
 a stopped run can be started again. A finished map is written there as localID.xz only after lens/price.cpp accepts every region.
 
-With --wide the balls have the larger radii of wide/, which are not completely proved yet. Covers found in this way belong there.
+With --wide the balls have the larger radii certified by bridge/cover/check.py. Use wide/regions.py to check such covers.
 """
 
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait

@@ -1,0 +1,9 @@
+Face circumradius in thousandths 584
+Verified 1280 regions
+Verified 2560 regions
+Verified 3840 regions
+Map 1320 leaves 4358 least numerator 1072299861104383 margin 2.965707971336087e-07 cutoffs {'0': 27177, '1': 27178, '429': 25090, '6066': 25155}
+
+real	2m3.266s
+user	7m1.606s
+sys	0m1.764s

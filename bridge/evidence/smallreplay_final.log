@@ -1,0 +1,16 @@
+0 475 550 43 matrices boxes 2753442 outside 62791 lines 77856 single 412320 combined 827850 tests 13852545 open 0
+seconds 23.9
+1 475 550 50 matrices boxes 3406706 outside 77718 lines 104095 single 503628 combined 1022008 tests 17876247 open 0
+seconds 26.4
+429 456 527 33 matrices boxes 2930638 outside 76639 lines 123219 single 374850 combined 894707 tests 15294626 open 0
+seconds 19.9
+6066 456 527 13 matrices boxes 1180956 outside 36783 lines 62481 single 176668 combined 318642 tests 5116551 open 0
+seconds 8.2
+label 0 radius [0.530304001884114680010439227 +/- 4.83e-28] projection units 1e-5 27177
+label 1 radius [0.530304001884114680010439227 +/- 4.83e-28] projection units 1e-5 27178
+label 429 radius [0.509353482681295891611888353 +/- 5.63e-28] projection units 1e-5 25090
+label 6066 radius [0.509353482681295891611888353 +/- 5.63e-28] projection units 1e-5 25155
+
+real	1m21.596s
+user	1m17.680s
+sys	0m3.844s

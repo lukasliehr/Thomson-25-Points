@@ -1,6 +1,6 @@
 """Verify the larger neighborhoods of the four references. See README.md.
 
-python -B wide/check.py --jobs N            everything
+python -B bridge/cover/check.py --jobs N    full proof with the two supplementary covers
 python -B wide/check.py --label 0 --shell 0  one shell
 --part remainders | certificates             only one of the two halves
 """
@@ -166,9 +166,10 @@ def tensors(coefficients):
     return np.concatenate([a.ravel() for a in arrays])
 
 
-def halfspaces(l, high):
+def halfspaces(l, high, *, base=None):
     """Lines and some sums of two, as rows a, b. Points with a.w-b > sqrt(K^2-|w|^2) admit no strong coordinates."""
-    base = lines(l)
+    if base is None:
+        base = lines(l)
     a, n, b = [np.array([[float(x.mid()) for x in (r[i] if i < 2 else [r[2]])] for r in base]) for i in range(3)]
     b, K0 = b[:, 0], float(high.mid())
     rng = np.random.default_rng(7)

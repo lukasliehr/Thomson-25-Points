@@ -1,0 +1,7 @@
+1 549 590 154 matrices boxes 17907526 outside 153387 lines 294332 single 2925908 combined 5584232 tests 110914123 open 0
+seconds 193.6
+Partial label check only.
+
+real	3m15.827s
+user	3m12.117s
+sys	0m3.689s

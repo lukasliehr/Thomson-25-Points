@@ -79,11 +79,16 @@ def necessary(row, dots):
         u = [p[letters.index(chr(97 + i))] for i in range(25)]
         x = [dots[edge(u[i], u[j])] for i, j in PAIRS]
         a, b, cut = price(label)
+        if "wide_bound" in row:
+            # Only the bridge export assumes the complete eight-shell proof.
+            from wide.entry import check as wide_cut
+            cut = wide_cut(label)
         s = a + dot(b, x)
         if s <= cut:
             return "local orbit"
         lhs += w * s
         total += w * LIMITS[label]
+    # Keep the original normalization for the absolute weighted bound.
     q = Q(row["normalized_bound"]) * total / 100000
     if lhs >= A(q.numerator) / q.denominator:
         return "projection bound"
@@ -102,7 +107,13 @@ def gram_conditions(row, dots):
     if not fits(row, lengths):
         return "cut"
     p = frame()[60]
-    if accepts([lengths[edge(p[a], p[b])] for a, b in edges]):
+    measured = [lengths[edge(p[a], p[b])] for a, b in edges]
+    if "wide_bound" in row:
+        from lens.corridor import lengths as reference_lengths
+        width = A(".050" if i == 60 else ".045")
+        if all(abs(x-y) <= width for x,y in zip(measured, reference_lengths(0))):
+            return "local orbit"
+    if accepts(measured):
         return "local orbit"
     result = necessary(row, dots)
     if result != "open":
@@ -141,10 +152,13 @@ def test(row, index, lengths):
         return "open"
     try:
         Y, T, D, dots = trial
+        entry_radius = radius
+        if "wide_bound" in row:
+            from wide.chart import radius as entry_radius
         for label in NATIVE:
             R = rotation(reference(label), *plan[2][0])
             d = magnitude([v for j, u in {**Y, **T}.items() for v in minus(u, R[j])])
-            if d + D < radius(label):
+            if d + D < entry_radius(label):
                 return "local orbit"
         return gram_conditions(row, dots)
     except (ValueError, ArithmeticError, ZeroDivisionError):

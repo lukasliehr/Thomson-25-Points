@@ -72,7 +72,7 @@ The second one has the part of the dyadic measure that the previous optimiser cl
 | Factor 1.6 | .0001 | .0007 | .0017 | .0003 |
 | Factor 2.48 | .0020 | .0027 | .0156 | .0034 |
 
-The [unfinished proof in wide/](../wide/README.md) gives factor 1.92, and its planned second step 2.2. The [estimates for each map](README.md#searching-the-remaining-maps) use 1.92.
+The [completed local comparison](../bridge/cover/README.md) gives a factor above 1.924. A further step to 2.2 remains speculative. The [estimates for each map](README.md#searching-the-remaining-maps) use 1.92.
 
 **The optimiser.** It minimizes a function of 4,041 variables by about a thousand quasi-Newton steps for each bound. A step now takes .16 ms instead of 2.1 ms on a busy machine, and locating all maxima 2 to 3 ms instead of 80 to 110 ms. The gain comes from three facts about fitted solutions. The factors of the 13 harmonic matrices have numerical ranks of about 18, 9, 6, 7, 7, 4 and at most two after that, so 81 of 312 columns suffice. A face has only four or five local maxima, so the smoothed maximum over a face needs few samples. Values on nonedges can be computed relative to the start of a fit, which permits single precision. On 130 stored regions the scores of the two versions agree within .00012. Of 5,147 regions of maps 66, 70, 73 and 2462 with a score above the goal .00035, the integer verifier rejected four.
 

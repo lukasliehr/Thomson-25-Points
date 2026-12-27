@@ -2,6 +2,8 @@
 
 Use the hypotheses and simultaneous conclusion of [the closest-chart proof](README.md). [entry.py](entry.py) provides affine and quadratic tests on the 300 unordered dot products, including entry for entire closed interval boxes. Its checks are included in `run.py`.
 
+For the subsequent enlargement to .21870, .20045 and .20104 see [the eight-shell proof](../bridge/cover/README.md). The values below are retained for older certificates and their normalization.
+
 ## Affine cutoffs
 
 Use the [stationary inertia bounds](../metricplus/INERTIA.md). For each row the matrix \(M\) is a single reference or the equally weighted mean of the listed aligned references. Define

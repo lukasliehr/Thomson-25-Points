@@ -1,0 +1,6 @@
+Face circumradius in thousandths 584
+Map 56 leaves 934 least numerator 1072299865874011 margin 1.3810586459905608e-06 cutoffs {'0': 27177, '1': 27178, '429': 25090, '6066': 25155}
+
+real	1m7.015s
+user	1m6.561s
+sys	0m0.446s
