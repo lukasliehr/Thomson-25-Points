@@ -1,8 +1,0 @@
-Compared 513 parts, 345352840 scored, 41309 remaining
-Verified third.json with 5126668 triangle boxes
-0 through 127, input 11013, exclusions [8411, 83, 29], remaining 2490
-128 through 255, input 13428, exclusions [9335, 117, 35], remaining 3941
-256 through 383, input 11625, exclusions [8724, 66, 20], remaining 2815
-384 through 511, input 2235, exclusions [1534, 12, 4], remaining 685
-Open graphs 1458 + 9931 = 11389
-This reduction leaves continuous cases open.

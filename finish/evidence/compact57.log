@@ -1,9 +1,0 @@
-Face circumradius in thousandths 584
-Prepared 64 regions, 0 full-precision, bytes 731916 minimum 1072301974088593
-Prepared 512 regions, 0 full-precision, bytes 5870092 minimum 1072301522088712
-Prepared 1024 regions, 0 full-precision, bytes 11793800 minimum 1072300122345139
-Pack 57 1120 0 1072300122345139 12923696
-
-real	1m58.039s
-user	1m56.906s
-sys	0m0.978s

@@ -1,9 +1,0 @@
-Prepared 64 regions, 0 full-precision, bytes 993100 minimum 1072302296306334
-Prepared 512 regions, 0 full-precision, bytes 7789876 minimum 1072299928278123
-Prepared 1024 regions, 0 full-precision, bytes 15693344 minimum 1072299928278123
-Prepared 1536 regions, 0 full-precision, bytes 23523788 minimum 1072299928278123
-Pack 2450 1608 0 1072299928278123 24636861
-
-real	0m50.165s
-user	2m29.682s
-sys	0m1.299s

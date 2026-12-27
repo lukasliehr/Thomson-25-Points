@@ -10,3 +10,8 @@ logs/
 env.sh
 *.zip
 *.bundle
+AnalyticArguments/*.aux
+AnalyticArguments/*.log
+AnalyticArguments/*.out
+AnalyticArguments/*.toc
+AnalyticArguments/*.synctex.gz
