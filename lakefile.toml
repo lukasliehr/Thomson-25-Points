@@ -1,0 +1,35 @@
+name = "Thomson25"
+version = "0.1.0"
+defaultTargets = ["Showcase", "Showcase_WithProofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.0"
+
+# The statement of the main theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase"
+
+# The same statement with its proof, which imports the libraries below.
+[[lean_lib]]
+name = "Showcase_WithProofs"
+
+# The reader of large hexadecimal numerals (`hex% "…"`), an elaborator.
+# It only produces `Nat` literals; the kernel checks every statement about them.
+[[lean_lib]]
+name = "CAPNumeral"
+srcDir = "LeanCode"
+globs = ["CAPNumeral.+"]
+
+# Checkers for the Lean kernel and their soundness theorems (general library).
+[[lean_lib]]
+name = "CAP"
+srcDir = "LeanCode"
+globs = ["CAP.+"]
+
+# The theorem for 25 points.
+[[lean_lib]]
+name = "T25"
+srcDir = "LeanCode"
+globs = ["T25.+"]

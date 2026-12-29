@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "Thomson25.thomson_25_points"
+  ],
+  "definition_names": [
+    "Thomson25.Point",
+    "Thomson25.IsConfiguration",
+    "Thomson25.E",
+    "Thomson25.Congruent",
+    "Thomson25.IsUniqueMinimizer",
+    "Thomson25.direction",
+    "Thomson25.X",
+    "Thomson25.centre",
+    "Thomson25.IsCriticalPoint",
+    "Thomson25.reflection",
+    "Thomson25.IsSymmetry",
+    "Thomson25.HasOnlyMirrorSymmetry",
+    "Thomson25.edges",
+    "Thomson25.triangles",
+    "Thomson25.IsFace",
+    "Thomson25.IsPolyhedron",
+    "Thomson25.p₀",
+    "Thomson25.E₀"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

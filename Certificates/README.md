@@ -1,104 +1,79 @@
 # Certificates
 
-The [analytic arguments](../AnalyticArguments/analytic_arguments.pdf) identify a critical orbit and reduce a hypothetical different minimizer to a collection of finite tests. This folder contains the inputs and the programs for those tests. The main entry point is [replay.sh](replay.sh).
+The computational part of the proof consists of the statements that
+[AnalyticArguments/analytic_arguments.pdf](../AnalyticArguments/analytic_arguments.pdf) calls
+certificates. Each of them is established by exact data on which the Lean kernel evaluates a
+checker. The checkers and the theorems that derive a mathematical statement from an accepted check
+are in [LeanCode](../LeanCode). The data are 13,377 further Lean modules in 88 compressed
+archives. With 1733 MB they are too large for the repository itself, so they are the files of its
+release `certificates`. This folder holds the SHA-256 of all archives and of all Lean modules, and the
+program that fetches, checks and unpacks the archives.
 
-## Contents
+The modules are modules of the Lake library `T25`. The file `<Name>.lean` in an archive
+`<Part>-<family>.tar.xz` is the module `T25.<Name>`, and Lean needs it as
+`LeanCode/T25/<Name>.lean`; the program [unpack.py](unpack.py) writes these files. The archives only sort
+the modules, and the name of a module is unique.
 
-| Folder | Data and role | Main verification code |
-|---|---|---|
-| [Reference](Reference/) | Exact stereographic center, Cartesian coordinates, faces and tangent modes | [Local certificate](Verifier/local/check.py) |
-| [Geometry](Geometry/) | Separation, exposed edges, supporting planes, separators, short chords and inertia | [Structural checks](Verifier/verify.py), [support](Verifier/globalplus/support.py), [inertia](Verifier/metricplus/inertia.py) |
-| [Census](Census/) | Color tables, 513-part ledger and the residual cyclic words | [Generator](Verifier/engine/first.sh), [enumeration](Verifier/engine/enumerate.py), [final graph filters](Verifier/metricplus/finish.py) |
-| [Neighborhoods](Neighborhoods/) | Reference comparisons, pair polynomials and Gram matrices on the local shells | [Two coordinates](Verifier/softplus/run.py), [closest chart](Verifier/arcglobal/run.py), [eight shells](Verifier/bridge/cover/check.py), [last intervals](Verifier/bridge/weak/outer.py) |
-| [Exclusions](Exclusions/) | Earlier graph comparisons on 29,071 terminal regions and short-edge bounds for 59 and 60 | [Earlier covers](Verifier/finish/earlier.py), [two slabs](Verifier/bridge/stress/check.py) |
-| [Final](Final/) | The [eleven complete trees](Final/data/) and their [ledger](Final/ledger.csv) | [Tree reader](Verifier/finish/cover.py), [final checker](Verifier/finish/check.py) |
-| [Verifier](Verifier/) | The complete program tree, including the directed interval code, generator source and its [license](Verifier/engine/vendor/LICENSE-2.0.txt) | [Full driver](Verifier/finish/direct.sh) |
-| [Records](Records/) | Transcript, original input manifest and SHA-256 digest of the standalone ZIP | [Complete clean replay](Records/completeClean.log) |
+| Part | Statement | Modules | MB | Main theorems |
+| --- | --- | ---: | ---: | --- |
+| `Grid` | Tables of lower bounds for the angles of a spherical triangle and for the other functions of a face at the nodes of grids of edge lengths. All energy bounds for triangulations use them (Section 7) | 11 | 2.5 | `T25.Face.tabs`, `T25.Face.cred_sound` |
+| `Classes` | Energy bounds for all triangulations with given numbers of vertices of each degree. They exclude the triangulations with a vertex of degree nine or more or with two vertices of degree eight (files `Eight…`), they exclude regions of classes at once (files `GenKR…`), and they give the prices for the search in the other classes (files `GenK…`, `GenKv…`; Section 8) | 1,114 | 5.1 | `T25.C8.below_nine`, `T25.two_eights`, `T25.GenKR0066.shut` and the same theorem for the other regions |
+| `Search` | The searches. The files `GenC…` and `GenE…` treat the smaller classes with one branch or four branches at a time, the files `LnCv…` and `LnE…` treat the 47 largest classes with up to 2,048 branches at once. The files `GenP…` and `GenPE…` contain the prices for the classes with one vertex of degree eight, and `GenCv…` the prices in the form that the search uses (Sections 8 and 9) | 3,395 | 132.6 | `T25.Gen.C00.among`, `T25.Gen.E001.search` and the same theorems for the other classes |
+| `Hulls` | The 478,922 entries that the searches leave: the lists (files `ClC…` for the classes without, `ClE…` for those with a vertex of degree eight), the tables with nine labels (files `FinQ…`), and the bounds for single triangulations (files `HullCertPN…`, `HullCertPO…`, `HullCertPS…`, `HullCertPL…`; the remaining files `HullCert…` contain functions that several of these bounds share). They exclude all but 278 entries, which are 248 different triangulations (Section 10) | 925 | 85.5 | `T25.Cl.C00.done`, `T25.Cl.E001.shut` and the same theorems for the other classes |
+| `Pieces` | The trees of boxes for 122 of the 248 triangulations that remain. The files `NearV<k>P<i>` contain pieces, which are bounds for the triangulation with the number $k$ with prescribed intervals for the edges, and the files `NearV<k>T<i>` the parts of its tree; `OneOutT` contains a table that all pieces share (Section 11) | 6,386 | 1474.3 | `T25.Near.NearV4.valley` and the same theorem for the other triangulations |
+| `Neighbourhoods` | The balls around the four models: quadratic lower bounds for the energy on the shells (files `Cmplib…`, `Shlib…`), on the cells in the soft directions with the copies of the models that they use (files `Bllib…`), and on the ball around $X$ (files `CmpXpolish…`). The digits are only the names of the tables (Section 12) | 1,546 | 33.2 | `T25.Balls45.s6066`, `T25.Balls45.s429`, `T25.Balls45.s9050`, `T25.Balls45.sX` and `b6066`, `b429`, `bX`, `T25.EndX.end_ball` |
 
-## Run the proof
+The sections are those of
+[AnalyticArguments/analytic_arguments.pdf](../AnalyticArguments/analytic_arguments.pdf). A
+*triangulation* is a triangulation of the sphere with 25 vertices, 69 edges and 46 faces; the
+convex hull of a global minimizer of the energy gives one, after its faces have been cut into
+triangles. The *class* of a triangulation is given by its numbers of vertices of degree four, of degree
+seven and of degree eight. The certificates for the critical point, for the distances and for the
+supporting planes (Sections 4 to 6) have their data in the modules of
+[LeanCode/T25](../LeanCode/T25).
 
-The reference environment is little-endian 64-bit Linux, GCC and G++ 13.3 with C++20 and signed 128-bit integers, Bash, GNU coreutils, CPython 3.12.3, NumPy 2.5.5 and python-flint 0.9.0. The directed floating-point comparison needs x86-64 with AVX-512F. Use the supplied build flags. Fast math would invalidate the enclosures.
+The third column gives the number of modules, the fourth the size of the archives. An archive
+`<Part>-<family>.tar.xz` contains the modules whose names begin with `<family>`. A large family is divided
+into the archives `<Part>-<family>-01.tar.xz`, `<Part>-<family>-02.tar.xz` and so on.
 
-From the repository root, on the verification host, use a directory that does not already exist.
+## Data modules
 
-~~~bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r Certificates/Verifier/requirements.txt
-bash Certificates/replay.sh /tmp/thomson25-replay 12
-~~~
+A data module contains natural numbers, most of them in hexadecimal notation (`hex% "…"`) or as text over
+an alphabet of 64 characters (`packed "…"`), definitions that arrange them, and theorems that the Lean kernel
+proves by evaluating a checker on the data: theorems of the form
+`check data = true := by decide +kernel`. Some modules contain only data, and the theorems are in
+other modules of their family. The files of a search with many branches at once contain the starting
+triangulations and the numbers of rounds; the command `lane_chain` writes their theorems (see
+[LeanCode/README.md](../LeanCode/README.md)). All data modules were written by programs. The header of a
+module often names its program; the programs are not part of this repository, and nothing in the
+verification depends on them: Lean checks the modules as they are.
 
-The second argument selects the number of workers, from 1 to 16. BLAS and OpenMP are limited to one thread per process. After installation, the proof can run offline. The wrapper leaves the verified input tree in `proof/` and the regenerated graphs and compiler output in `run/` beneath the chosen directory.
+The unpacked modules have 5388 MB, the 88 archives 1733 MB. The largest archive is
+`Search-GenE.tar.xz` with 55 MB.
 
-### How the layout is restored
+## Unpacking
 
-The numerical programs use relative paths. [unpack.py](unpack.py) restores this layout in a new directory without changing the bytes of any input. The [grouped manifest](MANIFEST.sha256) has 414 files. Every one maps to the identical byte sequence in the [original manifest](Records/standalone.sha256) of 558 files. The other 144 entries are Markdown notes and logs distributed with the [original ZIP](https://github.com/lukasliehr/Thomson-25-Points/releases/tag/v1.0.0). The complete research history is available at [research-archive](https://github.com/lukasliehr/Thomson-25-Points/tree/research-archive).
+Lean needs the data modules as `.lean` files in `LeanCode/T25`. From the root of the repository:
 
-The first directory name is removed. `Reference/` is restored as `local/`, and `Final/` as `finish/`. Thus `Reference/center.txt` and `Verifier/local/check.py` become neighbors. The unpacker checks for duplicate names, path traversal, unexpected links, mismatched digests and missing inputs. It does not replace an existing destination.
+```sh
+python3 Certificates/unpack.py
+```
 
-To verify only the grouped files from the repository root, use
+The program looks for the archives in the folder `Certificates/archives`. It downloads those that are not
+there with the GitHub command line program (`gh release download certificates`); without `gh`, download the
+files of the release in a browser and put them into this folder. Before it unpacks anything, it compares every
+archive with [ARCHIVES.sha256](ARCHIVES.sha256), and it stops if one is missing or differs. Then it writes the
+modules into `LeanCode/T25` and compares all 14,205 modules of the three libraries with
+[MANIFEST.sha256](MANIFEST.sha256), which lists the SHA-256 of every module, a data module in its unpacked form.
+It needs Python 3 with xz support and, for the download, `gh` (after `gh auth login`).
 
-~~~bash
-python3 Certificates/unpack.py --check
-~~~
+```sh
+python3 Certificates/unpack.py --from DIR   # the archives lie in the folder DIR
+python3 Certificates/unpack.py --check      # only compare the modules with the manifest
+python3 Certificates/unpack.py --clean      # remove the unpacked modules again
+```
 
-Alternatively, the grouped manifest alone can be checked with
-
-~~~bash
-(cd Certificates && sha256sum --strict --quiet -c MANIFEST.sha256)
-~~~
-
-These commands do not prove any numerical inequality.
-
-### Inspect a single stage
-
-After the wrapper has created its input tree, the following commands can also be run separately.
-
-~~~bash
-cd /tmp/thomson25-replay/proof
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-python -B local/check.py
-python -B finish/check.py --inspect
-python -B finish/check.py --map 60 --jobs 12
-python -B finish/check.py --complete --jobs 12
-~~~
-
-The first command checks the distinguished local minimum. Inspection walks the partitions and accounts for the rows. The third command verifies just the candidate word, assuming the preceding results. The last requires the complete final ledger and an empty remainder, also conditional on the previous stages. Use the wrapper for the entire implication.
-
-## Reading the numbers
-
-The objective is the sum over unordered pairs. An index refers to a particular [cyclic word](Exclusions/bridge/left.txt). The reference labels 0, 1, 429 and 6066 belong to the local comparisons and are a different numbering system.
-
-The 513 parts of the graph computation consist of one high branch and 512 residues of the mixed branch. The [census ledger](Census/run/census.json) includes the accounting statistics and digests used to compare the fresh output. The ordered [high](Census/run/high_left.txt) and [mixed](Census/run/mixed_left.txt) residual lists contain 1,038 words in total. The earlier verifier consumes each of 1,027 excluded words exactly once.
-
-The final [CSV](Final/ledger.csv) uses the following fields.
-
-| Field | Meaning |
-|---|---|
-| `map` | ID of the cyclic word |
-| `regions` | Number of terminal boxes in the complete cover |
-| `least_numerator` | Minimum verified numerator over these boxes, with denominator $2^{42}$ |
-| `circumradius_milli` | Limit for the Euclidean chord-triangle circumradius in thousandths |
-
-The lower bound applies to the energy minus a weighted sum of projection excesses. The least numerator occurs on word 60 and satisfies
-
-~~~math
-10^7\cdot1072299859956018-2438127603\cdot2^{42}=1559671596288>0.
-~~~
-
-This excludes a minimizing orbit that misses all local tests. It does not give a positive energy gap to nearby perturbations of the minimizer.
-
-Numbered pieces such as `60.n25.000` and `60.n25.001` form one stream. [The reader](Verifier/bridge/shards.py) checks consecutive suffixes and joins them in order. The [terminal list](Final/left.txt) is intentionally empty.
-
-## Scope of verification
-
-The argument uses the completeness of [plantri 5.8](Verifier/engine/vendor/plantri.c) and its splitting algorithm, the analytic justification of the extra pruning rules, and the interval arithmetic assumptions in the [paper](../AnalyticArguments/analytic_arguments.pdf). The source code and these arguments form the computer-assisted proof. The transcript documents a run. It is never an input to a numerical bound.
-
-Some programs report which cases their own stage leaves open. A successful full driver ends with
-
-~~~text
-Remaining triangulations for a different orbit 0
-All eleven words covered on 59362 regions.
-Every minimizing configuration is in the candidate orbit, given the preceding theorems.
-All stages passed. No triangulation remains for a different minimizing orbit.
-~~~
+On Linux the comparison can also be made from the root of the repository by
+`sha256sum --quiet -c Certificates/MANIFEST.sha256`. The file
+[LeanCode/T25/.gitignore](../LeanCode/T25/.gitignore) keeps the unpacked modules out of the
+repository.

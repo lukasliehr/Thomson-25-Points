@@ -1,6 +1,0 @@
-# The replay checks byte-for-byte identity across checkouts.
-* -text
-*.bin* binary -delta
-*.xz binary -delta
-*.n25* binary -delta
-*.npy binary -delta

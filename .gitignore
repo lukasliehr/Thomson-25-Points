@@ -1,17 +1,24 @@
-__pycache__/
-.venv/
-.ruff_cache/
-*.pyc
+# Lean build output and downloaded dependencies
+.lake/
 
-.build/
-bin/
-work/
-logs/
-env.sh
-*.zip
-*.bundle
-AnalyticArguments/*.aux
-AnalyticArguments/*.log
-AnalyticArguments/*.out
-AnalyticArguments/*.toc
-AnalyticArguments/*.synctex.gz
+# LaTeX build output
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Local files
+__pycache__/
+*.pyc
+.DS_Store
+
+# The archives of the release `certificates`, fetched by Certificates/unpack.py
+Certificates/archives/
+
+# The data modules of the certificates are unpacked from these archives into
+# LeanCode/T25 by Certificates/unpack.py. The file LeanCode/T25/.gitignore lists them.

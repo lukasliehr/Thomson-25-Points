@@ -1,38 +1,59 @@
-# Analytic arguments
+# AnalyticArguments
 
-**[Read the paper](analytic_arguments.pdf)** · [LaTeX source](analytic_arguments.tex) · [Verification guide](../Certificates/README.md)
+The arguments of the proof.
 
-The paper gives the theorem and the analytic implications used to prove it. Each numerical claim has a corresponding check. Longer derivations, including the bounds on arithmetic errors, are linked below at the fixed [research archive](https://github.com/lukasliehr/Thomson-25-Points/tree/research-archive). Those notes document individual stages. The conclusion of the complete argument is in Section 19.
+| File | Contents |
+| --- | --- |
+| [analytic_arguments.pdf](analytic_arguments.pdf), [analytic_arguments.tex](analytic_arguments.tex) | The proof in the form that Lean verifies: the theorem, the plan of the proof, the statements that Lean takes from the certificates, and the arguments that lead from these statements to the theorem, with the names of their Lean theorems. |
 
-## A reading guide
+The proof has a global and a local part. The global part shows that every minimizer lies, after an
+orthogonal map and a relabelling of its points, near one of four explicit configurations, which are
+called models. One of them is the configuration $X$ of the theorem, up to rounding. The local part
+compares a minimizer with the nearest model and shows that it is congruent to $X$. Both parts rest on
+certificates and on analytic arguments.
 
-| Sections | Question | Numerical inputs |
-|---|---|---|
-| 1–2 | How is the minimizer specified exactly, and why is its quadrilateral flat? | [Reference](../Certificates/Reference/) |
-| 3–4 | How do equilibrium and the feasible upper bound constrain every minimizing configuration? | [Geometry](../Certificates/Geometry/) |
-| 5–6 | Which triangulations must be enumerated, and how is the census checked? | [Census](../Certificates/Census/) |
-| 7–9 | How does closeness to any relabeled reference force entry into a local comparison? | [Planar comparisons](../Certificates/Neighborhoods/arcglobal/) |
-| 10–12 | How can forty of the 47 displacement coordinates be eliminated from a quartic inequality? | [Pair polynomials](../Certificates/Neighborhoods/bridge/enlarge/tables/), [matrix certificates](../Certificates/Neighborhoods/bridge/weak/) |
-| 13 | How can a local neighborhood be tested with a linear function of the inner products? | [Inertia](../Certificates/Geometry/metricplus/inertia.json), [projection cutoffs](../Certificates/Verifier/bridge/weak/limits.py) |
-| 14–17 | How do angle sums and shared chords lead to rigorous bounds on boxes of lengths? | [Earlier covers](../Certificates/Exclusions/), [directed arithmetic](../Certificates/Verifier/bridge/speed/) |
-| 18–19 | Why do the subdivisions account for every case, including a tie with the candidate? | [The last eleven words](../Certificates/Exclusions/bridge/left.txt), [final ledger](../Certificates/Final/ledger.csv) |
+* Section 1 states the theorem, which is the statement of [Showcase.lean](../Showcase.lean).
+  Section 2 describes the steps of the proof, says why twenty-five points are difficult, deduces the
+  theorem from the steps, and explains what a certificate is.
+* Section 3 shows that a minimizer exists and is in equilibrium. Section 4 treats the configuration
+  of the theorem: the energy, as a function of the 24 parameters, has one critical point in a small
+  box, the parameters and the energy have the stated 100 decimal places, and the only symmetry
+  besides the identity is the reflection in a plane.
+* Section 5 contains lower bounds for the energy from Legendre polynomials, with marked points and
+  with the equations of equilibrium as additional identities. They show that all distances of a
+  minimizer exceed $0.57$ and that there is no large empty cap.
+* Section 6 describes the convex hull of a minimizer as a triangulation with 25 vertices, 69 edges
+  and 46 faces. Every pair at a distance of at most $0.94$ is an edge, every supporting plane has a
+  distance of more than $0.8$ from the centre, every cycle of three edges is a face, every vertex has
+  at least four neighbours, and an edge and its opposite pair satisfy simple inequalities.
+* Section 7 bounds the energy from below by a sum over the faces of the triangulation. The function
+  of a face depends on its three sides only and is bounded on a grid.
+* Sections 8 and 9 apply this bound to all triangulations with given numbers of vertices of each
+  degree. No vertex has degree nine or more, at most one has degree eight, and 83 classes of
+  triangulations remain. For most classes the bound also assigns a price to every vertex and limits
+  the sum of the prices. The search of Section 9 builds the triangulations of a class face by face and
+  carries out up to 2,048 branches at once, side by side in large numbers. Its lists have 478,922
+  entries together.
+* Section 10 excludes all but 278 of these entries by bounds with few numbers and by bounds for single
+  triangulations. The 278 entries are 248 different triangulations.
+* Section 11 excludes 126 of the 248 triangulations and treats the other 122 by dividing the ranges of
+  their edges. The result is that a minimizer lies, after an orthogonal map and a relabelling, in a
+  ball of radius $0.45$ around one of the four models, where configurations are regarded as points of
+  $\mathbb{R}^{75}$.
+* Section 12 examines the four balls. The nearest copy of a model gives linear inequalities for the
+  displacement of a minimizer. With them, quadratic lower bounds for the energy show that a minimizer,
+  aligned with the nearest model, lies in a small ball around $X$, and that every minimizer in the
+  small ball is congruent to $X$.
+  Section 13 joins the statements and completes the proof that every minimizer is congruent to $X$.
+* Section 14 determines the faces of the convex hull of $X$. This statement needs no stored
+  certificate.
+* Section 15 describes the Lean files, lists the statements and the certificates with their theorems
+  (Tables 14 and 15), and compares the proof with an earlier one that does not use Lean.
 
-## Detailed arguments
+The note states the finite parts of the proof as certificates: for each it says what is asserted, and
+Table 15 names the Lean theorems and the data. To compile the note:
 
-* **The reference configuration.** The [local proof](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/local/README.md) defines the tangent slice, computes a lower bound for the Hessian on it and proves the symmetry and supporting-plane statements.
-* **Geometry.** The [marked-pair argument](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/marked/README.md) uses equilibrium to strengthen separation and to prove exposure of short chords. The [support estimate](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/globalplus/SUPPORT.md) bounds every face circumradius. The [graph-distance bounds](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/joint/README.md) apply to nonedges.
-* **Enumeration.** [Four-connectivity](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/valence/README.md), [short separating cycles](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/separators/README.md) and [two rings](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/census/README.md) justify restrictions used by the [generator](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/engine/README.md). The [universal tables](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bulk/README.md) and [later filters](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/metricplus/README.md) reduce the census to 1,038 words.
-* **Local tests.** The [two-dimensional covers](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/softplus/README.md), [nearest-chart argument](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/arcglobal/README.md) and [inertia estimate](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/metricplus/INERTIA.md) supply the initial entry comparisons. The [quartic identities](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/wide/README.md) and [eight shells](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/cover/README.md) enlarge them.
-* **Outer intervals.** The [Cartesian pair calculation](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/enlarge/README.md) includes the treatment of approximate symmetries. [Seven explicit coordinates](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/weak/README.md) and the [overlap of the two outer intervals](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/weak/OUTER.md) give the final four cutoffs.
-* **Exclusion.** The [angular identity](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/graphs/README.md), [splines](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/consistency/README.md), [opposite chords](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/geometry/README.md) and [absolute values](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/angfast/README.md) act on the same variables. The [directed verifier](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/speed/README.md) and its [combined bounds](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/bridge/speed/COMBINED.md) enclose the maxima. The [last comparison](https://github.com/lukasliehr/Thomson-25-Points/blob/research-archive/finish/README.md) explains the exact coverage and why the final inequality excludes a different minimizer.
-
-## Typesetting
-
-From this directory, with a standard TeX Live installation and Latin Modern fonts, run
-
-~~~bash
-pdflatex -halt-on-error analytic_arguments.tex
-pdflatex -halt-on-error analytic_arguments.tex
-~~~
-
-The [figure](../Visualization/hull.png) is included in the repository. The mathematical verification is separate from typesetting.
+```sh
+pdflatex analytic_arguments.tex
+pdflatex analytic_arguments.tex
+```
