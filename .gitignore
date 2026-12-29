@@ -17,8 +17,5 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# The archives of the release `certificates`, fetched by Certificates/unpack.py
-Certificates/archives/
-
-# The data modules of the certificates are unpacked from these archives into
-# LeanCode/T25 by Certificates/unpack.py. The file LeanCode/T25/.gitignore lists them.
+# The data modules of the certificates are unpacked from the archives in Certificates/archives
+# into LeanCode/T25 by Certificates/unpack.py. The file LeanCode/T25/.gitignore lists them.

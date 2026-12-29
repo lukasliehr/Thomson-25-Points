@@ -5,9 +5,8 @@ The computational part of the proof consists of the statements that
 certificates. Each of them is established by exact data on which the Lean kernel evaluates a
 checker. The checkers and the theorems that derive a mathematical statement from an accepted check
 are in [LeanCode](../LeanCode). The data are 13,377 further Lean modules in 88 compressed
-archives. With 1733 MB they are too large for the repository itself, so they are the files of its
-release `certificates`. This folder holds the SHA-256 of all archives and of all Lean modules, and the
-program that fetches, checks and unpacks the archives.
+archives with 1733 MB, which lie in the folder [archives](archives). This folder also holds the
+SHA-256 of all archives and of all Lean modules, and the program that checks and unpacks the archives.
 
 The modules are modules of the Lake library `T25`. The file `<Name>.lean` in an archive
 `<Part>-<family>.tar.xz` is the module `T25.<Name>`, and Lean needs it as
@@ -59,13 +58,11 @@ Lean needs the data modules as `.lean` files in `LeanCode/T25`. From the root of
 python3 Certificates/unpack.py
 ```
 
-The program looks for the archives in the folder `Certificates/archives`. It downloads those that are not
-there with the GitHub command line program (`gh release download certificates`); without `gh`, download the
-files of the release in a browser and put them into this folder. Before it unpacks anything, it compares every
-archive with [ARCHIVES.sha256](ARCHIVES.sha256), and it stops if one is missing or differs. Then it writes the
-modules into `LeanCode/T25` and compares all 14,205 modules of the three libraries with
-[MANIFEST.sha256](MANIFEST.sha256), which lists the SHA-256 of every module, a data module in its unpacked form.
-It needs Python 3 with xz support and, for the download, `gh` (after `gh auth login`).
+The program takes the archives from the folder `Certificates/archives`, which is part of the repository, and
+downloads nothing. Before it unpacks anything, it compares every archive with
+[ARCHIVES.sha256](ARCHIVES.sha256), and it stops if one is missing or differs. Then it writes the modules into
+`LeanCode/T25` and compares all 14,205 modules of the three libraries with [MANIFEST.sha256](MANIFEST.sha256),
+which lists the SHA-256 of every module, a data module in its unpacked form. It needs Python 3 with xz support.
 
 ```sh
 python3 Certificates/unpack.py --from DIR   # the archives lie in the folder DIR

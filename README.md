@@ -311,14 +311,14 @@ theorem that derives the mathematical statement from an accepted check.
 | [Showcase_WithProofs.lean](Showcase_WithProofs.lean) | The same statement with its proof. |
 | [AnalyticArguments](AnalyticArguments) | The proof in the form that Lean verifies (TeX and PDF): the theorem, the plan of the proof, the statements that Lean takes from the certificates, and the arguments that lead from them to the theorem, with the names of their Lean theorems. |
 | [LeanCode](LeanCode) | The Lean code of the verification: checkers and their soundness theorems (`CAP`), the reader of hexadecimal numerals (`CAPNumeral`), and the proof for 25 points (`T25`): 814 modules with definitions, soundness theorems, analytic arguments and small certificates. |
-| [Certificates](Certificates) | The description of the data of the certificates, the SHA-256 of all archives and modules, and the program that unpacks the data. The data are 13,377 further modules of the library `T25`. They are stored in 88 compressed archives (1,733 MB), the files of the release `certificates` of this repository. |
+| [Certificates](Certificates) | The description of the data of the certificates, the SHA-256 of all archives and modules, and the program that unpacks the data. The data are 13,377 further modules of the library `T25`. They are stored in 88 compressed archives (1,733 MB) in the folder [Certificates/archives](Certificates/archives). |
 | [Visualization](Visualization) | The animation above, an SVG file of 331 kB, and the program that writes it. |
 | [lakefile.toml](lakefile.toml), [lake-manifest.json](lake-manifest.json), [lean-toolchain](lean-toolchain) | The Lake project. They pin Lean 4.33.0 and the revision of Mathlib. |
 
 ## Building
 
 The project uses Lean 4.33.0. The dependencies are pinned in
-[lake-manifest.json](lake-manifest.json). To fetch and unpack the certificates and to compile both
+[lake-manifest.json](lake-manifest.json). To unpack the certificates and to compile both
 showcase files with everything that they import, run
 
 ```sh
@@ -328,11 +328,9 @@ LEAN_NUM_THREADS=4 lake build
 ```
 
 `Showcase.lean` produces one expected `sorry` warning. `Certificates/unpack.py` needs Python 3 with
-xz support and the archives of the release `certificates` (1,733 MB). It downloads them with
-the GitHub command line program `gh` (sign in once with `gh auth login`). Without `gh`, download the
-files of the release in a browser into the folder `Certificates/archives`, or into another folder
-that is then named with `--from FOLDER`. The program compares every archive with its SHA-256 before
-it unpacks anything, writes the 13,377 data modules into `LeanCode/T25`, and compares all
+xz support. The 88 archives (1,733 MB) are part of the repository, in the folder
+`Certificates/archives`, and the program downloads nothing. It compares every archive with its
+SHA-256 before it unpacks anything, writes the 13,377 data modules into `LeanCode/T25`, and compares all
 14,205 modules of the three libraries with the SHA-256 values of
 [Certificates/MANIFEST.sha256](Certificates/MANIFEST.sha256). The unpacked modules need 5,395
 MB of disk space and the `.lake` directory, without Mathlib, 176 GB.
