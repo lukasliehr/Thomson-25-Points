@@ -5,8 +5,9 @@ The computational part of the proof consists of the statements that
 certificates. Each of them is established by exact data on which the Lean kernel evaluates a
 checker. The checkers and the theorems that derive a mathematical statement from an accepted check
 are in [LeanCode](../LeanCode). The data are 13,377 further Lean modules in 88 compressed
-archives with 1733 MB, which lie in the folder [archives](archives). This folder also holds the
-SHA-256 of all archives and of all Lean modules, and the program that checks and unpacks the archives.
+archives with 1733 MB, which lie in the folder [archives](archives). The folder `Certificates` itself
+holds the SHA-256 of all archives and of all Lean modules, and the program that checks and unpacks the
+archives.
 
 The modules are modules of the Lake library `T25`. The file `<Name>.lean` in an archive
 `<Part>-<family>.tar.xz` is the module `T25.<Name>`, and Lean needs it as
